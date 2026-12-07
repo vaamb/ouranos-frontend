@@ -51,11 +51,11 @@ export interface EcosystemState {
 }
 
 export interface EcosystemActuatorState {
-	type: number;
+	group: string;
 	active: boolean;
 	mode: 'manual' | 'automatic';
 	status: boolean;
-	level: number;
+	level: number | null;
 }
 
 export interface EcosystemManagement {

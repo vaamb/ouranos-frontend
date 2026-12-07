@@ -372,8 +372,9 @@ export const crudRequest = function (relRoute, action, payload = undefined) {
 		});
 };
 
-export const updateActuatorMode = function (ecosystemUID, actuatorType, mode, countdown = null) {
-	return axios(`${API_URL}/gaia/ecosystem/u/${ecosystemUID}/turn_actuator/u/${actuatorType}`, {
+export const updateActuatorMode = function (ecosystemUID, actuatorGroup, mode, countdown = null) {
+	const group = encodeURIComponent(actuatorGroup);
+	return axios(`${API_URL}/gaia/ecosystem/u/${ecosystemUID}/turn_actuator/u/${group}`, {
 		method: 'put',
 		withCredentials: true,
 		data: {

@@ -3,7 +3,6 @@ import { browser } from '$app/environment';
 import axios from 'axios';
 
 import {
-	actuatorTypes,
 	API_URL,
 	CONNECTION_STATUS,
 	eventLevels,
@@ -204,21 +203,17 @@ export const fetchEcosystemActuatorsState = async function (ecosystemUID) {
 		.get(`/gaia/ecosystem/u/${ecosystemUID}/actuators_state`)
 		.then((response) => {
 			const data = response.data;
-			const states = data['actuators_state'].reduce((a, v) => ({ ...a, [v['type']]: v }), {});
-			const result = {};
-			for (const actuatorType of actuatorTypes) {
-				result[actuatorType] = states[actuatorType];
-			}
-			return result;
+			return data['actuators_state'].reduce((a, v) => ({ ...a, [v['group']]: v }), {});
 		})
 		.catch(() => {
 			return {};
 		});
 };
 
-export const fetchEcosystemActuatorRecords = async function (ecosystemUID, actuatorType) {
+export const fetchEcosystemActuatorRecords = async function (ecosystemUID, actuatorGroup) {
+	const group = encodeURIComponent(actuatorGroup);
 	return client
-		.get(`/gaia/ecosystem/u/${ecosystemUID}/actuator_records/u/${actuatorType}`)
+		.get(`/gaia/ecosystem/u/${ecosystemUID}/actuator_records/u/${group}`)
 		.then((response) => {
 			return {
 				timestamp: new Date(response['data']['span'][1]),

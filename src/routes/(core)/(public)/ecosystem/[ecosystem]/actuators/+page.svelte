@@ -8,6 +8,7 @@
 		faFan,
 		faFire,
 		faLightbulb,
+		faPlug,
 		faSnowflake
 	} from '@fortawesome/free-solid-svg-icons';
 
@@ -26,7 +27,7 @@
 
 	import { socketio } from '$lib/socketio.svelte.js';
 	import { actuatorTypes } from '$lib/utils/consts.js';
-	import { capitalize } from '$lib/utils/functions.js';
+	import { humanize, sortActuatorGroups } from '$lib/utils/functions.js';
 
 	let { data } = $props();
 
@@ -41,6 +42,7 @@
 		dehumidifier: faDropletSlash,
 		fan: faFan
 	};
+	const fallbackIcon = faPlug;
 
 	// The lane shows whole days, so a five-minute clock is plenty to keep the
 	// "now" edge and the "since" readout honest.
@@ -54,16 +56,18 @@
 	// at some point during the records' span. Absent hardware is simply not
 	// rendered — never rendered greyed out. (`record[1]` is `active`: a record is
 	// written every cycle, so mere presence proves nothing.)
-	const hasBeenActive = function (actuatorType) {
-		const records = actuatorsRecords[actuatorType];
+	const hasBeenActive = function (actuatorGroup) {
+		const records = actuatorsRecords[actuatorGroup];
 		return Boolean(records?.['values']?.some((record) => record[1]));
 	};
 
 	let fittedActuators = $derived(
-		actuatorTypes.filter((actuatorType) => {
-			const state = actuatorsState[actuatorType];
-			return Boolean(state) && (state['active'] || hasBeenActive(actuatorType));
-		})
+		sortActuatorGroups(
+			Object.keys(actuatorsState).filter((actuatorGroup) => {
+				const state = actuatorsState[actuatorGroup];
+				return Boolean(state) && (state['active'] || hasBeenActive(actuatorGroup));
+			})
+		)
 	);
 
 	let missingActuators = $derived(
@@ -71,7 +75,7 @@
 	);
 
 	let runningCount = $derived(
-		fittedActuators.filter((actuatorType) => actuatorsState[actuatorType]['status']).length
+		fittedActuators.filter((actuatorGroup) => actuatorsState[actuatorGroup]['status']).length
 	);
 
 	const updateActuatorsData = function (actuatorsData) {
@@ -79,12 +83,12 @@
 			if (actuatorData['ecosystem_uid'] !== ecosystemUID) {
 				continue;
 			}
-			if (!actuatorsRecords[actuatorData['type']]?.['values']) {
+			if (!actuatorsRecords[actuatorData['group']]?.['values']) {
 				// The initial fetch failed or has not landed yet: nothing to append to.
 				continue;
 			}
 			now = Date.now();
-			actuatorsRecords[actuatorData['type']]['values'].push([
+			actuatorsRecords[actuatorData['group']]['values'].push([
 				new Date(now - 100).toISOString(),
 				actuatorData['active'],
 				actuatorData['mode'],
@@ -118,14 +122,14 @@
 
 	onMount(async () => {
 		await Promise.all([
-			syncEcosystemActuatorsState(ecosystemUID),
-			syncEcosystemNycthemeralCycleData(ecosystemUID),
-			...actuatorTypes.map(async (actuatorType) => {
-				actuatorsRecords[actuatorType] = await fetchEcosystemActuatorRecords(
-					ecosystemUID,
-					actuatorType
-				);
-			})
+			syncEcosystemActuatorsState(ecosystemUID).then((states) =>
+				Promise.all(
+					Object.keys(states).map(async (actuatorGroup) => {
+						actuatorsRecords[actuatorGroup] = await fetchEcosystemActuatorRecords(ecosystemUID, actuatorGroup);
+					})
+				)
+			),
+			syncEcosystemNycthemeralCycleData(ecosystemUID)
 		]);
 		socketio.on('actuators_data', updateActuatorsData);
 		timeUpdate = setInterval(updateTime, 1000 * 60 * 5);
@@ -159,13 +163,13 @@
 		<span class="scale">Last 7 days</span>
 	</p>
 
-	{#each fittedActuators as actuatorType (actuatorType)}
-		{@const actuatorState = actuatorsState[actuatorType]}
+	{#each fittedActuators as actuatorGroup (actuatorGroup)}
+		{@const actuatorState = actuatorsState[actuatorGroup]}
 		<article class="actuator" class:running={actuatorState['status']}>
 			<header>
 				<span class="name">
-					<Fa icon={icons[actuatorType]} />
-					{capitalize(actuatorType)}
+					<Fa icon={icons[actuatorGroup] ?? fallbackIcon} />
+					{humanize(actuatorGroup)}
 				</span>
 				<!-- A proportional actuator says how hard it is working; a level of 0
 				     while it is off would only repeat what the panel already says. -->
@@ -177,7 +181,7 @@
 			</header>
 			<div class="body">
 				<Switch
-					{actuatorType}
+					actuatorType={actuatorGroup}
 					status={actuatorState['status']}
 					mode={actuatorState['mode']}
 					useTimer={true}
@@ -191,7 +195,7 @@
 					}}
 				/>
 				<ActuatorHistory
-					records={actuatorsRecords[actuatorType]?.['values'] || []}
+					records={actuatorsRecords[actuatorGroup]?.['values'] || []}
 					status={actuatorState['status']}
 					mode={actuatorState['mode']}
 					{nycthemeralCycle}
@@ -203,7 +207,7 @@
 
 	{#if missingActuators.length}
 		<p class="missing">
-			Not fitted in {ecosystemName}: <b>{missingActuators.join(', ')}</b>.
+			Standard actuators not fitted in {ecosystemName}: <b>{missingActuators.join(', ')}</b>.
 		</p>
 	{/if}
 {:else}
@@ -211,7 +215,7 @@
 		<h2>No actuator in {ecosystemName}</h2>
 		<p>
 			Nothing here can be switched. Fit a light, a heater or a fan to this ecosystem and its lane
-			appears on this page.
+			will appear on this page.
 		</p>
 	</div>
 {/if}

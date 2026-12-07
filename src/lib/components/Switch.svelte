@@ -14,6 +14,9 @@
 		onswitch = (payload) => {}
 	} = $props();
 
+	// A group name can hold spaces, which an `id` can't.
+	const holdId = $props.id();
+
 	let countdown = $state('00:00:00');
 	let seconds = $derived.by(() => {
 		const [h, m, s] = countdown.split(':');
@@ -91,8 +94,8 @@
 			</div>
 			{#if useTimer}
 				<div class="hold">
-					<label for="hold-{actuatorType}">Hold for</label>
-					<input id="hold-{actuatorType}" type="time" step="1" bind:value={countdown} />
+					<label for={holdId}>Hold for</label>
+					<input id={holdId} type="time" step="1" bind:value={countdown} />
 				</div>
 			{/if}
 		</div>

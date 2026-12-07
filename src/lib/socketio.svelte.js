@@ -179,12 +179,12 @@ socketio.on('actuators_data', (data) => {
 		if (!acc[ecosystemUid]) {
 			acc[ecosystemUid] = {};
 		}
-		acc[ecosystemUid][record['type']] = {
+		acc[ecosystemUid][record['group']] = {
 			active: record['active'] || false,
 			level: record['level'] || null,
 			mode: record['mode'] || 'automatic',
 			status: record['status'] || false,
-			type: record['type']
+			group: record['group']
 		};
 		return acc;
 	}, {});

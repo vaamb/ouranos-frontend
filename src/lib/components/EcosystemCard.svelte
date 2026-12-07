@@ -7,14 +7,16 @@
 	import EcosystemBand from '$lib/components/EcosystemBand.svelte';
 
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
-	import { actuatorTypes, permissions } from '$lib/utils/consts.js';
+	import { permissions } from '$lib/utils/consts.js';
 	import {
 		capitalize,
 		computeEcosystemStatusClass,
 		formatDateTime,
+		humanize,
 		isConnected,
 		isEmpty,
 		slugify,
+		sortActuatorGroups,
 		strHoursToDate
 	} from '$lib/utils/functions.js';
 	import { syncSensorCurrentData } from '$lib/actions.svelte.js';
@@ -193,19 +195,19 @@
 
 		{#if !isEmpty(actuatorsState)}
 			<div class="actuators">
-				{#each actuatorTypes as actuatorType (`${uid}-${actuatorType}`)}
-					{@const actuator = actuatorsState[actuatorType]}
+				{#each sortActuatorGroups(Object.keys(actuatorsState)) as group (`${uid}-${group}`)}
+					{@const actuator = actuatorsState[group]}
 					{#if actuator && actuator['active']}
 						{@const auto = actuator['mode'] === 'automatic'}
 						<span
 							class="act"
 							class:on={actuator['status']}
-							title="{capitalize(actuatorType)} · {actuator['status'] ? 'on' : 'off'} · {auto
+							title="{humanize(group)} · {actuator['status'] ? 'on' : 'off'} · {auto
 								? 'automatic'
 								: 'manual'}"
 						>
 							<Fa icon={faSyncAlt} class="sc" spin={auto} />
-							{capitalize(actuatorType)}
+							{humanize(group)}
 						</span>
 					{/if}
 				{/each}

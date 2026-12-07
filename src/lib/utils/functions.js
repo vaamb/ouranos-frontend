@@ -62,6 +62,12 @@ export const capitalize = function (string) {
 	return string.charAt(0).toUpperCase() + string.slice(1).toLowerCase();
 };
 
+export const humanize = function (string) {
+	if (typeof string !== 'string') return '';
+	const words = string.replaceAll('_', ' ').trim();
+	return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
 export const isDateObject = function (date) {
 	return Object.prototype.toString.call(date) === '[object Date]';
 };

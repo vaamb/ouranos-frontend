@@ -1,6 +1,6 @@
 import { jwtDecode } from 'jwt-decode';
 
-import { CONNECTION_STATUS, ecosystemOperationStatus } from '$lib/utils/consts.js';
+import { actuatorTypes, CONNECTION_STATUS, ecosystemOperationStatus } from '$lib/utils/consts.js';
 
 export class InvalidTokenError extends Error {}
 
@@ -66,6 +66,14 @@ export const humanize = function (string) {
 	if (typeof string !== 'string') return '';
 	const words = string.replaceAll('_', ' ').trim();
 	return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+export const sortActuatorGroups = function (groups) {
+	const rank = (group) => {
+		const index = actuatorTypes.indexOf(group);
+		return index >= 0 ? index : actuatorTypes.length;
+	};
+	return [...groups].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 };
 
 export const isDateObject = function (date) {

@@ -8,7 +8,7 @@ import {
 
 export const BACKEND_URL = PUBLIC_BACKEND_URL;
 export const API_URL = BACKEND_URL + '/api';
-export const STATIC_URL = BACKEND_URL + '/static'
+export const STATIC_URL = BACKEND_URL + '/static';
 export const LOCAL_API_URL = PUBLIC_LOCAL_API_URL;
 
 export const REST_CONTRACT = Number(PUBLIC_REST_CONTRACT);
@@ -69,23 +69,29 @@ export const ecosystemOperationStatus = {
 
 export const CONNECTION_TIMEOUT = 40;  // 2 * heartbeat + 10 secs
 
-export const MISSING = Symbol('MISSING');
+export const MISSING: unique symbol = Symbol('MISSING');
+export type Missing = typeof MISSING;
 
 export const DEFAULT = '<DEFAULT>';
+export type Default = typeof DEFAULT;
 
-export const climateParameters = ['temperature', 'humidity', 'light'];
+export const climateParameters = ['temperature', 'humidity', 'light'] as const;
+export type ClimateParameter = (typeof climateParameters)[number];
 
-export const weatherParameters = ['rain', 'fog', 'wind_gust'];
+export const weatherParameters = ['rain', 'fog', 'wind_gust'] as const;
+export type WeatherParameter = (typeof weatherParameters)[number];
 
-// TODO: migrated to .ts, add `as const` to the end, and use `type HardwareLevels = typeof actuatorTypes[number]` for `EcosystemSensorsSkeleton`
-export const hardwareLevels = ['environment', 'plants', 'ecosystem'];
+export const hardwareLevels = ['environment', 'plants', 'ecosystem'] as const;
+export type HardwareLevel = (typeof hardwareLevels)[number];
 
-// TODO: migrated to .ts, add `as const` to the end, and use `type ActuatorType = typeof actuatorTypes[number]` for `ecosystemsActuatorsState`
-export const actuatorTypes = ['light', 'heater', 'cooler', 'humidifier', 'dehumidifier', 'fan'];
+export const actuatorTypes = ['light', 'heater', 'cooler', 'humidifier', 'dehumidifier', 'fan'] as const;
+export type ActuatorType = (typeof actuatorTypes)[number];
 
-export const hardwareTypes = ['sensor', ...actuatorTypes];
+export const hardwareTypes = ['sensor', ...actuatorTypes] as const;
+export type HardwareType = (typeof hardwareTypes)[number];
 
-// TODO: migrated to .ts, add `as const` to the end, and use `type EventLevels = typeof eventLevels[number]` for `Warning`
-export const eventLevels = ['low', 'moderate', 'high', 'severe', 'critical'];
+export const eventLevels = ['low', 'moderate', 'high', 'severe', 'critical'] as const;
+export type EventLevel = (typeof eventLevels)[number];
 
-export const eventVisibility = ['public', 'users', 'private'];
+export const eventVisibility = ['public', 'users', 'private'] as const;
+export type EventVisibility = (typeof eventVisibility)[number];

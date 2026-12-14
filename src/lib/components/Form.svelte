@@ -2,6 +2,7 @@
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 
 	import { isEmpty, isObject } from '$lib/utils/functions.js';
+	import { MISSING } from '$lib/utils/consts.js';
 
 	let {
 		data,
@@ -131,7 +132,11 @@
 				// Others, need to pass the (deserialized) value
 				const deserializedOriginalValue = obj['deserializer'](obj['originalValue'])
 				const deserializedValue = obj['deserializer'](obj['value']);
-				if (deserializedValue !== '' && deserializedValue !== deserializedOriginalValue) {
+				if (
+					deserializedValue !== ''
+					&& deserializedValue !== MISSING
+					&& deserializedValue !== deserializedOriginalValue
+				) {
 					payload[key] = deserializedValue;
 				}
 			}

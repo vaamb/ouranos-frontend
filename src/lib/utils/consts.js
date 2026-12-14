@@ -69,6 +69,10 @@ export const ecosystemOperationStatus = {
 
 export const CONNECTION_TIMEOUT = 40;  // 2 * heartbeat + 10 secs
 
+export const MISSING = Symbol('MISSING');
+
+export const DEFAULT = '<DEFAULT>';
+
 export const climateParameters = ['temperature', 'humidity', 'light'];
 
 export const weatherParameters = ['rain', 'fog', 'wind_gust'];

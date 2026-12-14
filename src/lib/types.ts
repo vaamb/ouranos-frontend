@@ -1,3 +1,5 @@
+import type { EventLevel, HardwareLevel } from '$lib/utils/consts.js';
+
 // App state
 export interface User {
 	username: string | null;
@@ -116,7 +118,7 @@ interface EcosystemSensorSkeleton {
 export interface EcosystemSensorsSkeleton {
 	uid: string;
 	name: string;
-	level: Array<string>;
+	level: Array<HardwareLevel>;
 	span: [Date, Date];
 	sensors_skeleton: Array<EcosystemSensorSkeleton>;
 }
@@ -141,7 +143,7 @@ export interface EngineState {
 
 export interface Warning {
 	id: number;
-	level: string;
+	level: EventLevel;
 	title: string;
 	description: string;
 	created_on: Date;

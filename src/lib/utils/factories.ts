@@ -1,4 +1,4 @@
-import type { FlashMessage, FlashMessageTone, User, UserInfo } from '$lib/types';
+import type { FlashMessage, FlashMessageTone, User, UserInfo } from '$lib/types.ts';
 
 type FlatUser = Omit<User, 'can' | 'flatten'>;
 

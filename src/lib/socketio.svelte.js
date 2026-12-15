@@ -71,7 +71,7 @@ socketio.on('pong', () => {
 	for (let i = 0; i < latencyArray.length; i++) {
 		sum += latencyArray[i];
 	}
-	appState.pingServerLatency = (Math.round((10 * sum) / latencyArray.length) / 10).toFixed(1);
+	appState.pingServerLatency = sum / latencyArray.length;
 });
 
 // User-related events
@@ -93,7 +93,7 @@ export const stopUserHeartbeat = function () {
 };
 
 socketio.on('user_heartbeat_ack', () => {
-	appState.currentUser['last_seen'] = new Date();
+	appState.currentUser['lastSeen'] = new Date();
 });
 
 // Rooms

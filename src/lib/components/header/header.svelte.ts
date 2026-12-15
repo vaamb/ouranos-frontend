@@ -16,7 +16,7 @@ let currentOwner: object | null = null;
  * never update them again.
  *
  *     useHeaderItems(() => [
- *         { id: 'server', label: 'Server', value: appState.pingServerLatency, unit: 'ms' }
+ *         { id: 'server', label: 'Server', value: appState.pingServerLatency?.toFixed(1), unit: 'ms' }
  *     ]);
  *
  * Call it once, at the top level of a page's `<script>` (it registers an

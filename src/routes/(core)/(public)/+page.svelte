@@ -59,10 +59,10 @@
 				: {
 						id: 'server',
 						label: 'Server',
-						value: latency,
+						value: latency.toFixed(1),
 						unit: 'ms',
 						dot: true,
-						description: `Server latency ${latency} milliseconds`
+						description: `Server latency ${latency.toFixed(1)} milliseconds`
 					}
 		];
 		if (total > 0) {

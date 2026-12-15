@@ -14,19 +14,30 @@ export const LOCAL_API_URL = PUBLIC_LOCAL_API_URL;
 export const REST_CONTRACT = Number(PUBLIC_REST_CONTRACT);
 export const SOCKETIO_CONTRACT = Number(PUBLIC_SOCKETIO_CONTRACT);
 
-export const SERVER_STATUS = {
+export type ServerStatus = -1 | 0 | 1;
+export const SERVER_STATUS: {
+	unreachable: ServerStatus;
+	unknown: ServerStatus;
+	connected: ServerStatus;
+} = {
 	unreachable: -1,
 	unknown: 0,
 	connected: 1
 };
 
-export const CONNECTION_STATUS = {
+export type ConnectionStatus = -1 | 0 | 1;
+export const CONNECTION_STATUS: {
+	DISCONNECTED: ConnectionStatus;
+	RECONNECTED: ConnectionStatus;
+	CONNECTED: ConnectionStatus;
+} = {
 	DISCONNECTED: 0,
 	RECONNECTED: -1,
-	CONNECTED: 1,
+	CONNECTED: 1
 };
 
-export const CONTENT = {
+export type Content = -1 | 0 | 1;
+export const CONTENT: { maintenance: Content; loading: Content; display: Content } = {
 	maintenance: -1,
 	loading: 0,
 	display: 1
@@ -39,14 +50,20 @@ export const permissions = {
 	ADMIN: 8
 };
 
-export const APP_MODE = {
+export type AppMode = 'development' | 'testing' | 'production' | 'maintenance';
+export const APP_MODE: {
+	development: AppMode;
+	testing: AppMode;
+	production: AppMode;
+	maintenance: AppMode;
+} = {
 	development: 'development',
 	testing: 'testing',
 	production: 'production',
 	maintenance: 'maintenance'
 };
 
-export const getAppMode = function () {
+export const getAppMode = function (): AppMode {
 	switch (PUBLIC_APP_MODE) {
 		case 'production':
 			return APP_MODE.production;
@@ -67,7 +84,7 @@ export const ecosystemOperationStatus = {
 	disconnected: 'deco'
 };
 
-export const CONNECTION_TIMEOUT = 40;  // 2 * heartbeat + 10 secs
+export const CONNECTION_TIMEOUT = 40; // 2 * heartbeat + 10 secs
 
 export const MISSING: unique symbol = Symbol('MISSING');
 export type Missing = typeof MISSING;
@@ -86,6 +103,9 @@ export type HardwareLevel = (typeof hardwareLevels)[number];
 
 export const actuatorTypes = ['light', 'heater', 'cooler', 'humidifier', 'dehumidifier', 'fan'] as const;
 export type ActuatorType = (typeof actuatorTypes)[number];
+
+export const actuatorModes = ['automatic', 'manual'] as const;
+export type ActuatorMode = (typeof actuatorModes)[number];
 
 export const hardwareTypes = ['sensor', ...actuatorTypes] as const;
 export type HardwareType = (typeof hardwareTypes)[number];

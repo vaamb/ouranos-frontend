@@ -23,8 +23,8 @@ import type {
 	WikiTopic
 } from '$lib/types.ts';
 
-import { createUser } from '$lib/utils/factories.js';
-import { CONNECTION_STATUS } from '$lib/utils/consts.js';
+import { createUser } from '$lib/utils/factories.ts';
+import { CONNECTION_STATUS } from '$lib/utils/consts.ts';
 import { capitalize, dynamicSort } from '$lib/utils/functions.js';
 
 class AppState {

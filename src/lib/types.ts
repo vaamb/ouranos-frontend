@@ -1,6 +1,17 @@
 import type { EventLevel, HardwareLevel } from '$lib/utils/consts.js';
 
 // App state
+export interface UserInfo {
+	id: number | null;
+	username: string | null;
+	firstname: string | null;
+	lastname: string | null;
+	permissions: number;
+	is_authenticated: boolean;
+	is_confirmed: boolean;
+	last_seen: string;
+}
+
 export interface User {
 	username: string | null;
 	firstname: string | null;
@@ -16,12 +27,14 @@ export interface User {
 	flatten: () => Omit<User, 'can' | 'flatten'>;
 }
 
+export type FlashMessageTone = 'good' | 'bad';
+
 export interface FlashMessage {
 	id: number;
 	message: string;
-	title: string | undefined;
-	timeOut: number | undefined;
-	tone: 'good' | 'bad';
+	title: string | null;
+	timeOut: number | null;
+	tone: FlashMessageTone;
 }
 
 export interface HeaderItem {

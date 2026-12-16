@@ -101,13 +101,20 @@ export type WeatherParameter = (typeof weatherParameters)[number];
 export const hardwareLevels = ['environment', 'plants', 'ecosystem'] as const;
 export type HardwareLevel = (typeof hardwareLevels)[number];
 
-export const actuatorTypes = ['light', 'heater', 'cooler', 'humidifier', 'dehumidifier', 'fan'] as const;
+export const actuatorTypes = [
+	'light',
+	'heater',
+	'cooler',
+	'humidifier',
+	'dehumidifier',
+	'fan'
+] as const;
 export type ActuatorType = (typeof actuatorTypes)[number];
 
 export const actuatorModes = ['automatic', 'manual'] as const;
 export type ActuatorMode = (typeof actuatorModes)[number];
 
-export const hardwareTypes = ['sensor', ...actuatorTypes] as const;
+export const hardwareTypes = ['sensor', 'camera', ...actuatorTypes] as const;
 export type HardwareType = (typeof hardwareTypes)[number];
 
 export const eventLevels = ['low', 'moderate', 'high', 'severe', 'critical'] as const;

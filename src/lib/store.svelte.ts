@@ -6,7 +6,7 @@ import type {
 	EcosystemNycthemeralCycle,
 	EcosystemSensorRecord,
 	EcosystemSensorHistoricTimedValues,
-	EcosystemSensorsSkeleton,
+	EcosystemSensorSkeleton,
 	Engine,
 	EngineState,
 	FlashMessage,
@@ -28,7 +28,7 @@ import { CONNECTION_STATUS } from '$lib/utils/consts.ts';
 import { capitalize, dynamicSort } from '$lib/utils/functions.js';
 
 class AppState {
-	contractsMismatch = $state<Record<string, boolean>>({ rest: false, socketio: false })
+	contractsMismatch = $state<Record<string, boolean>>({ rest: false, socketio: false });
 	currentUser = $state<User>(createUser());
 	flashMessages = $state<Array<FlashMessage>>([]);
 	headerItems = $state<Array<HeaderItem>>([]);
@@ -51,7 +51,7 @@ class GaiaState {
 	ecosystemsNycthemeralCycle = $state<Record<string, EcosystemNycthemeralCycle>>({});
 	ecosystemsSensorsDataCurrent = $state<Record<string, EcosystemSensorRecord>>({});
 	ecosystemsSensorsDataHistoric = $state<Record<string, EcosystemSensorHistoricTimedValues>>({});
-	ecosystemsSensorsSkeleton = $state<Record<string, EcosystemSensorsSkeleton>>({});
+	ecosystemsSensorsSkeleton = $state<Record<string, Array<EcosystemSensorSkeleton>>>({});
 	ecosystemsState = $state<Record<string, EcosystemState>>({});
 	healthData = $state<Record<string, number>>({});
 	// engines

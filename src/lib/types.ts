@@ -1,4 +1,11 @@
-import type { EventLevel, HardwareLevel } from '$lib/utils/consts.js';
+import type {
+	ActuatorMode,
+	ConnectionStatus,
+	EventLevel,
+	EventVisibility,
+	HardwareLevel,
+	HardwareType
+} from '$lib/utils/consts.ts';
 
 // App state
 export interface UserInfo {
@@ -10,6 +17,19 @@ export interface UserInfo {
 	is_authenticated: boolean;
 	is_confirmed: boolean;
 	last_seen: string;
+}
+
+type UserRole = 'user' | 'operator' | 'administrator';
+
+export interface UserDescription {
+	username: string;
+	email: string;
+	role_name: UserRole;
+	firstname: string | null;
+	lastname: string | null;
+	created_at: Date;
+	confirmed_at: Date | null;
+	last_seen: Date;
 }
 
 export interface User {
@@ -62,7 +82,7 @@ export interface Ecosystem {
 export interface EcosystemState {
 	status: boolean;
 	last_seen: Date;
-	connected: boolean;
+	connected: ConnectionStatus;
 }
 
 export interface EcosystemActuatorState {
@@ -107,9 +127,48 @@ export interface EcosystemNycthemeralCycle {
 	evening_end: string; // '20:00:00';
 }
 
+export interface EcosystemClimateEvent {
+	parameter: string;
+	day: number;
+	night: number;
+	hysteresis: number;
+	alarm: number | null;
+	linked_actuator_group_decrease: string | null;
+	linked_actuator_group_increase: string | null;
+	linked_measure: string;
+}
+
+export interface EcosystemWeatherEvent {
+	parameter: string;
+	pattern: string;
+	duration: number;
+	level: number;
+	linked_actuator_group: string | null;
+}
+
+export interface EcosystemActuatorRecords {
+	timestamp: Date;
+	span: [Date, Date];
+	values: Array<[Date, boolean, ActuatorMode, boolean, number | null]>;
+}
+
 export interface EcosystemSensorRecord {
 	timestamp: Date;
 	value: number;
+}
+
+export interface SensorDataRecord {
+	ecosystem_uid: string;
+	sensor_uid: string;
+	measure: string;
+	timestamp: Date;
+	value: number;
+}
+
+export interface EcosystemSensorsCurrentData {
+	uid: string;
+	name: string;
+	values: Array<SensorDataRecord>;
 }
 
 export interface EcosystemSensorHistoricTimedValues {
@@ -118,7 +177,34 @@ export interface EcosystemSensorHistoricTimedValues {
 	values: Array<[Date, number]>;
 }
 
-interface EcosystemSensorSkeleton {
+export interface Hardware {
+	uid: string;
+	ecosystem_uid: string;
+	name: string;
+	active: boolean;
+	address: string;
+	type: HardwareType;
+	level: HardwareLevel;
+	groups: Array<string>;
+	model: string;
+	measures: Array<{ name: string; unit: string | null }>;
+	plants: Array<{ uid: string; name: string }>;
+	multiplexer_model: string | null;
+	last_log: Date | null;
+}
+
+export interface CameraPictureInfo {
+	ecosystem_uid: string;
+	camera_uid: string;
+	camera_name: string;
+	path: string;
+	dimension: [number, number];
+	depth: string;
+	timestamp: Date;
+	other_metadata: Record<string, unknown> | null;
+}
+
+export interface EcosystemSensorSkeleton {
 	measure: string;
 	units: Array<string>;
 	sensors: Array<{
@@ -126,14 +212,6 @@ interface EcosystemSensorSkeleton {
 		name: string;
 		unit: string;
 	}>;
-}
-
-export interface EcosystemSensorsSkeleton {
-	uid: string;
-	name: string;
-	level: Array<HardwareLevel>;
-	span: [Date, Date];
-	sensors_skeleton: Array<EcosystemSensorSkeleton>;
 }
 
 interface EcosystemIDs {
@@ -151,7 +229,7 @@ export interface Engine {
 
 export interface EngineState {
 	last_seen: Date;
-	connected: boolean;
+	connected: ConnectionStatus;
 }
 
 export interface Warning {
@@ -188,6 +266,16 @@ export interface Service {
 	name: string;
 	level: string;
 	status: boolean;
+}
+
+export interface CalendarEvent {
+	id: number;
+	level: EventLevel;
+	visibility: EventVisibility;
+	title: string;
+	description: string | null;
+	start_time: Date;
+	end_time: Date;
 }
 
 // Every field but `datestamp` is a `Date` once `fetchSuntimes()` has converted
@@ -230,6 +318,30 @@ export interface WikiTopic {
 	name: string;
 	slug: string;
 	description: string;
+	tags: Array<string>;
+	tags_slug: Array<string>;
+	path: string;
+}
+
+export interface WikiArticleInfo {
+	topic: string;
+	topic_slug: string;
+	name: string;
+	slug: string;
+	description: string | null;
+	tags: Array<string>;
+	tags_slug: Array<string>;
+	path: string;
+}
+
+export interface WikiPictureInfo {
+	topic: string;
+	topic_slug: string;
+	article: string;
+	article_slug: string;
+	name: string;
+	slug: string;
+	description: string | null;
 	tags: Array<string>;
 	tags_slug: Array<string>;
 	path: string;

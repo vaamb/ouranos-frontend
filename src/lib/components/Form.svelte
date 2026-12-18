@@ -130,14 +130,9 @@
 				payload[key] = obj['files'];
 			} else {
 				// Others, need to pass the (deserialized) value
-				const deserializedOriginalValue = obj['deserializer'](obj['originalValue'])
-				const deserializedValue = obj['deserializer'](obj['value']);
-				if (
-					deserializedValue !== ''
-					&& deserializedValue !== MISSING
-					&& deserializedValue !== deserializedOriginalValue
-				) {
-					payload[key] = deserializedValue;
+				if (obj['value'] !== obj['originalValue']) {
+					const v = obj['deserializer'](obj['value']);
+					if (v !== '' && v !== MISSING) payload[key] = v;
 				}
 			}
 		}

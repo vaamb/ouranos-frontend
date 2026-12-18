@@ -10,7 +10,11 @@ import {
 	type ActuatorType,
 	actuatorTypes,
 	CONNECTION_STATUS,
-	ecosystemOperationStatus
+	days,
+	ecosystemOperationStatus,
+	type EventLevel,
+	months,
+	type ServiceType
 } from '$lib/utils/consts.js';
 
 export class InvalidTokenError extends Error {}
@@ -76,31 +80,6 @@ export const sortActuatorGroups = function (
 export const isDateObject = function (date: unknown): date is Date {
 	return Object.prototype.toString.call(date) === '[object Date]';
 };
-
-export const days: Array<string> = [
-	'Sunday',
-	'Monday',
-	'Tuesday',
-	'Wednesday',
-	'Thursday',
-	'Friday',
-	'Saturday'
-];
-
-export const months: Array<string> = [
-	'January',
-	'February',
-	'March',
-	'April',
-	'May',
-	'June',
-	'July',
-	'August',
-	'September',
-	'October',
-	'November',
-	'December'
-];
 
 export const formatTimeShort = function (date: undefined | Date): string {
 	if (!date || isNaN(date.getTime())) {
@@ -190,9 +169,7 @@ export const computeEcosystemStatusClass = function (ecosystemState: EcosystemSt
 	}
 };
 
-export const warningLevels = ['low', 'moderate', 'high', 'severe', 'critical'] as const;
-export type warningLevel = (typeof warningLevels)[number];
-const levelColors: Record<warningLevel, string> = {
+const levelColors: Record<EventLevel, string> = {
 	low: '--text-dim-solid',
 	moderate: '--good-green',
 	high: '--transition-yellow',
@@ -200,8 +177,8 @@ const levelColors: Record<warningLevel, string> = {
 	critical: '--critical-red'
 };
 
-export const getLevelColor = function (level: warningLevel | string): string {
-	return levelColors[level] || levelColors['low'];
+export const getLevelColor = function (level: EventLevel | string): string {
+	return levelColors[level as EventLevel] || levelColors['low'];
 };
 
 export const strHoursToDate = function (strHour: string): Date {
@@ -250,9 +227,6 @@ export const computeLightingHours = function (
 	}
 	return rv;
 };
-
-export const serviceTypes = ['suntimes', 'weather', 'calendar'] as const;
-export type ServiceType = (typeof serviceTypes)[number];
 
 export const serviceEnabled = function (
 	services: Array<Service>,

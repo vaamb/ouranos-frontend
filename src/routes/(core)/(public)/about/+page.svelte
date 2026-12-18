@@ -8,7 +8,8 @@
 	import { ecosystemViews } from '$lib/components/nav/functions.js';
 
 	import { gaiaState } from '$lib/store.svelte.ts';
-	import { dynamicSort, months, slugify } from '$lib/utils/functions.js';
+	import { months } from '$lib/utils/consts.js';
+	import { dynamicSort, slugify } from '$lib/utils/functions.js';
 
 	const UMBRELLA_REPO = 'https://github.com/vaamb/gaia-ouranos';
 

@@ -4,12 +4,11 @@
 	import Modal from '$lib/components/Modal.svelte';
 
 	import { appState } from '$lib/store.svelte.ts';
-	import { eventLevels, eventVisibility } from '$lib/utils/consts.js';
+	import { eventLevels, eventVisibility, months } from '$lib/utils/consts.js';
 	import {
 		deserializeDatetime,
 		formatDate,
 		getLevelColor,
-		months,
 		serializeDatetime
 	} from '$lib/utils/functions.js';
 

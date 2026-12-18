@@ -11,7 +11,8 @@
 	import { fetchSuntimes } from '$lib/queries.js';
 	import { servicesState } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
-	import { capitalize, days, formatTimeShort, isEmpty, serviceEnabled } from '$lib/utils/functions.js';
+	import { days } from '$lib/utils/consts.js';
+	import { capitalize, formatTimeShort, isEmpty, serviceEnabled } from '$lib/utils/functions.js';
 
 	let suntimes = $derived(servicesState.suntimes);
 

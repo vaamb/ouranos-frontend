@@ -122,3 +122,38 @@ export type EventLevel = (typeof eventLevels)[number];
 
 export const eventVisibility = ['public', 'users', 'private'] as const;
 export type EventVisibility = (typeof eventVisibility)[number];
+
+export const serviceTypes = [
+	'weather',
+	'suntimes',
+	'calendar',
+	'wiki',
+	'email',
+	'logging'
+] as const;
+export type ServiceType = (typeof serviceTypes)[number];
+
+export const days: ReadonlyArray<string> = [
+	'Sunday',
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday'
+];
+
+export const months: ReadonlyArray<string> = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December'
+];

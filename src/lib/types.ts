@@ -4,7 +4,8 @@ import type {
 	EventLevel,
 	EventVisibility,
 	HardwareLevel,
-	HardwareType
+	HardwareType,
+	ServiceType
 } from '$lib/utils/consts.ts';
 
 // App state
@@ -263,7 +264,7 @@ export interface ServerData {
 
 // Services state
 export interface Service {
-	name: string;
+	name: ServiceType;
 	level: string;
 	status: boolean;
 }

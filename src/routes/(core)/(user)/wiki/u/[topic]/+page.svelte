@@ -6,7 +6,7 @@
 
 	import { crudRequest } from '$lib/actions.svelte.js';
 	import { fetchWikiArticles } from '$lib/queries.js';
-	import { capitalize } from '$lib/utils/functions.js';
+	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.js';
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 
 	let { data } = $props();
@@ -17,19 +17,6 @@
 	// server's answer straight back into it.
 	// svelte-ignore state_referenced_locally
 	let articles = $state(data['articles']);
-
-	const joinTags = function (tags) {
-		return tags.join(', ');
-	};
-
-	const splitTags = function (tags) {
-		if (tags === '') return '';
-		tags = tags.split(',');
-		tags.forEach((tag) => {
-			tag = tag.trim();
-		});
-		return tags;
-	};
 
 	let crudAction = $state(null);
 	let crudIndex = $state(null);

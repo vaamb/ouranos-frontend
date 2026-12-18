@@ -26,21 +26,17 @@
 	//   all remaining input parameters
 	// }]
 
-	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
 	const isRequired = (row) => row['required'] ?? true;
 	const isNotEmpty = (value) => value !== undefined && value !== '';
 	const alwaysTrue = (value) => true;
+	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
+	const passThrough = (value) => value;
 
 	const getValues = function (data) {
 		const rv = {};
 		for (const row of data) {
-			const serializer =
-				row['serializer'] !== undefined
-					? row['serializer']
-					: (value) => {
-							return value;
-						};
 			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
+			const serializer = row['serializer'] !== undefined ? row['serializer'] : passThrough;
 			const deserializer = row['deserializer'] !== undefined ? row['deserializer'] : emptyToMissing;
 			const type = row['type'] !== undefined ? row['type'] : 'text';
 			// A checkbox is never "missing", so it defaults to false rather than ''

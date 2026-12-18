@@ -26,13 +26,10 @@
 	//   all remaining input parameters
 	// }]
 
-	const isRequired = function (maybeRequired) {
-		return maybeRequired === undefined ? true : maybeRequired;
-	};
-
-	const notEmptyValue = function (value) {
-		return value !== undefined && value !== '';
-	};
+	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
+	const isRequired = (row) => row['required'] ?? true;
+	const isNotEmpty = (value) => value !== undefined && value !== '';
+	const alwaysTrue = (value) => true;
 
 	const getValues = function (data) {
 		const rv = {};
@@ -43,22 +40,12 @@
 					: (value) => {
 							return value;
 						};
-			const defaultValidator =
-				isRequired(row['required'])
-					? notEmptyValue
-					: (value) => {
-							return true;
-						};
-			const deserializer =
-				row['deserializer'] !== undefined
-					? row['deserializer']
-					: (value) => {
-							return value;
-						};
+			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
+			const deserializer = row['deserializer'] !== undefined ? row['deserializer'] : emptyToMissing;
 			const type = row['type'] !== undefined ? row['type'] : 'text';
 			// A checkbox is never "missing", so it defaults to false rather than ''
 			const emptyValue = type === 'checkbox' ? false : '';
-			const originalValue = row['value'] !== undefined ? serializer(row['value']) : emptyValue
+			const originalValue = row['value'] !== undefined ? serializer(row['value']) : emptyValue;
 			rv[row['key']] = {
 				type: type,
 				label: row['label'] || row['key'],
@@ -132,7 +119,7 @@
 				// Others, need to pass the (deserialized) value
 				if (obj['value'] !== obj['originalValue']) {
 					const v = obj['deserializer'](obj['value']);
-					if (v !== '' && v !== MISSING) payload[key] = v;
+					if (v !== MISSING) payload[key] = v;
 				}
 			}
 		}
@@ -141,25 +128,34 @@
 </script>
 
 {#snippet field(row)}
-	{@const { label, key, value, serializer, deserializer, selectFrom, validate, required, hint, hintTone, note, group, ...inputAttrs } = row}
+	{@const {
+		label,
+		key,
+		value,
+		serializer,
+		deserializer,
+		selectFrom,
+		validate,
+		required,
+		hint,
+		hintTone,
+		note,
+		group,
+		...inputAttrs
+	} = row}
 	{@const invalid = formDataValues[key]['touched'] && !isValid(formDataValues[key], values)}
 	<div class="field" class:inline={row['type'] === 'checkbox'}>
 		{#if row['type'] === 'checkbox'}
 			<!-- A checkbox reads as its own sentence, so it keeps its label beside it
 			     rather than under a kicker. -->
-			<input
-				id={key}
-				type="checkbox"
-				bind:checked={formDataValues[key]['value']}
-				{...inputAttrs}
-			/>
+			<input id={key} type="checkbox" bind:checked={formDataValues[key]['value']} {...inputAttrs} />
 			<label class="check" for={key}>{label || key}</label>
 		{:else}
 			<label class="label" for={key}>
 				{label || key}
 				{#if note}
 					<em class="note">{note}</em>
-				{:else if !isRequired(required)}
+				{:else if !isRequired(row)}
 					<em class="optional">Optional</em>
 				{/if}
 			</label>
@@ -179,8 +175,7 @@
 						bind:value={formDataValues[key]['value']}
 						onblur={() => (formDataValues[key]['touched'] = true)}
 						aria-invalid={invalid}
-						{...inputAttrs}
-					></textarea>
+						{...inputAttrs}></textarea>
 				{:else}
 					<input
 						id={key}

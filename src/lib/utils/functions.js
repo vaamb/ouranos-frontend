@@ -255,12 +255,10 @@ export const slugify = function (str) {
 };
 
 export const splitTags = function (tags) {
-	if (tags === '') return '';
-	tags = tags.split(',');
-	tags.forEach((tag) => {
-		tag = tag.trim();
-	});
-	return tags;
+	return tags
+		.split(',')
+		.map((t) => t.trim())
+		.filter(Boolean);
 };
 
 export const joinTags = function (tags) {

@@ -9,21 +9,14 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import {
-		crudRequest,
-		syncEcosystemNycthemeralCycleData
-	} from '$lib/actions.svelte.js';
+	import { crudRequest, syncEcosystemNycthemeralCycleData } from '$lib/actions.svelte.js';
 	import {
 		fetchEcosystemEnvironmentParameters,
 		fetchEcosystemHardware,
 		fetchEcosystemWeatherEvents
 	} from '$lib/queries.js';
 
-	import {
-		appState,
-		gaiaState,
-		getKey
-	} from '$lib/store.svelte.ts';
+	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
 	import {
 		climateParameters,
 		ecosystemOperationStatus,
@@ -36,7 +29,9 @@
 		capitalize,
 		computeEcosystemStatusClass,
 		computeLightingHours,
-		formatDateTime
+		formatDateTime,
+		joinTags,
+		splitTags
 	} from '$lib/utils/functions.js';
 
 	let { data } = $props();
@@ -150,10 +145,7 @@
 		setCrudData('base_info', undefined, undefined);
 	}}
 />
-<Modal
-	showModal={crudTable === 'base_info'}
-	onclose={resetCrudData}
->
+<Modal showModal={crudTable === 'base_info'} onclose={resetCrudData}>
 	{#snippet title()}{`Update ${ecosystemName}' base info`}{/snippet}
 	{#snippet children(closeModal)}
 		<Form
@@ -190,10 +182,7 @@
 			setCrudData('nycthemeral_info', undefined, undefined);
 		}}
 	/>
-	<Modal
-		showModal={crudTable === 'nycthemeral_info'}
-		onclose={resetCrudData}
-	>
+	<Modal showModal={crudTable === 'nycthemeral_info'} onclose={resetCrudData}>
 		{#snippet title()}{`Update ${ecosystemName}' nycthemeral info`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
@@ -260,10 +249,7 @@
 		setCrudData('management', undefined, undefined);
 	}}
 />
-<Modal
-	showModal={crudTable === 'management'}
-	onclose={resetCrudData}
->
+<Modal showModal={crudTable === 'management'} onclose={resetCrudData}>
 	{#snippet title()}{`Update ${ecosystemName}' management`}{/snippet}
 	{#snippet children(closeModal)}
 		<p>Are you sure you want to update {ecosystemName}' subroutines management?</p>
@@ -301,7 +287,7 @@
 		showModal={crudTable === 'climate_parameter' && crudAction === 'create'}
 		onclose={resetCrudData}
 	>
-		{#snippet title()}{"Add a new environment parameter"}{/snippet}
+		{#snippet title()}{'Add a new environment parameter'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={[
@@ -309,10 +295,22 @@
 					{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
 					{ label: 'Night', key: 'night', type: 'number', step: '0.1' },
 					{ label: 'Hysteresis', key: 'hysteresis', type: 'number', min: '0', step: '0.1' },
-					{ label: 'Alarm', key: 'alarm', type: 'number', min: '0', step: '0.1', serializer: valueOrNone, required: false }
+					{
+						label: 'Alarm',
+						key: 'alarm',
+						type: 'number',
+						min: '0',
+						step: '0.1',
+						serializer: valueOrNone,
+						required: false
+					}
 				]}
 				onconfirm={(payload) => {
-					crudRequest(`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u`, 'create', payload);
+					crudRequest(
+						`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u`,
+						'create',
+						payload
+					);
 					closeModal();
 				}}
 				oncancel={() => closeModal()}
@@ -429,7 +427,7 @@
 		showModal={crudTable === 'weather_event' && crudAction === 'create'}
 		onclose={resetCrudData}
 	>
-		{#snippet title()}{"Add a new weather event"}{/snippet}
+		{#snippet title()}{'Add a new weather event'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={[
@@ -545,6 +543,7 @@
 			{ label: 'UID', key: 'uid' },
 			{ label: 'Level', key: 'level', serializer: capitalize },
 			{ label: 'Type', key: 'type', serializer: capitalize },
+			{ label: 'Groups', key: 'groups', serializer: joinTags },
 			{ label: 'Model', key: 'model' },
 			{ label: 'Address', key: 'address' },
 			{
@@ -565,17 +564,21 @@
 			setCrudData('hardware', payload['action'], payload['rowIndex']);
 		}}
 	/>
-	<Modal
-		showModal={crudTable === 'hardware' && crudAction === 'create'}
-		onclose={resetCrudData}
-	>
-		{#snippet title()}{"Add a new hardware"}{/snippet}
+	<Modal showModal={crudTable === 'hardware' && crudAction === 'create'} onclose={resetCrudData}>
+		{#snippet title()}{'Add a new hardware'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={[
 					{ label: 'Name', key: 'name' },
 					{ label: 'Level', key: 'level', selectFrom: hardwareLevels },
 					{ label: 'Type', key: 'type', selectFrom: hardwareTypes },
+					{
+						label: 'Groups',
+						key: 'groups',
+						required: false,
+						deserializer: splitTags,
+						hint: 'Comma separated groups'
+					},
 					{ label: 'Model', key: 'model' },
 					{ label: 'Address', key: 'address' }
 				]}
@@ -587,10 +590,7 @@
 			/>
 		{/snippet}
 	</Modal>
-	<Modal
-		showModal={crudTable === 'hardware' && crudAction === 'update'}
-		onclose={resetCrudData}
-	>
+	<Modal showModal={crudTable === 'hardware' && crudAction === 'update'} onclose={resetCrudData}>
 		{#snippet title()}{`Update '${hardware['name']}' hardware`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
@@ -610,6 +610,15 @@
 						selectFrom: hardwareTypes,
 						disabled: true
 					},
+					{
+						label: 'Groups',
+						key: 'groups',
+						value: hardware['groups'],
+						required: false,
+						serializer: joinTags,
+						deserializer: splitTags,
+						hint: 'Comma separated groups'
+					},
 					{ label: 'Model', key: 'model', value: hardware['model'], disabled: true },
 					{ label: 'Address', key: 'address', value: hardware['address'] }
 				]}
@@ -622,10 +631,7 @@
 			/>
 		{/snippet}
 	</Modal>
-	<Modal
-		showModal={crudTable === 'hardware' && crudAction === 'delete'}
-		onclose={resetCrudData}
-	>
+	<Modal showModal={crudTable === 'hardware' && crudAction === 'delete'} onclose={resetCrudData}>
 		{#snippet title()}{`Delete '${hardware['name']}' hardware`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Are you sure you want to delete '{hardware['name']}' hardware ?</p>

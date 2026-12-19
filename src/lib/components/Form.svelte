@@ -1,5 +1,7 @@
-<script>
+<script lang="ts">
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
+
+	import type { FormRow } from '$lib/types.ts';
 
 	import { isEmpty, isObject } from '$lib/utils/functions.js';
 	import { MISSING } from '$lib/utils/consts.js';
@@ -13,52 +15,38 @@
 		onconfirm = (payload) => {},
 		oncancel = () => {}
 	} = $props();
-	// [{
-	//   label: "The input", key: "the_input", value: "the value"
-	//   serializer: undefined | function(value), deserializer: undefined | function(value),
-	//   selectFrom: [{ label: "The input", value: "the_value" }]
-	//   validate: undefined | function(value, values) { return value === values["other"] },
-	//   required: true
-	//   hint: "Rendered under the input"
-	//   hintTone: "--critical-red"  // a hint that reports on the value, not on the field
-	//   note: "From invitation"  // chip beside the label, says why the field is as it is
-	//   group: "Runs"  // consecutive rows sharing it are laid out together
-	//   all remaining input parameters
-	// }]
+	// `data` is an array of `FormRow`, see `$lib/types.ts`
 
-	const isRequired = function (maybeRequired) {
-		return maybeRequired === undefined ? true : maybeRequired;
+	// The live state of one field, seeded from its `FormRow`
+	type FieldState = {
+		type: string;
+		label: string;
+		originalValue: unknown;
+		value: unknown;
+		files: FileList | undefined;
+		touched: boolean;
+		validate: (value: unknown, values: Record<string, unknown>) => boolean;
+		deserializer: (value: unknown) => unknown;
 	};
 
-	const notEmptyValue = function (value) {
-		return value !== undefined && value !== '';
-	};
+	type RowBlock = { group: string | undefined; rows: Array<FormRow> };
 
-	const getValues = function (data) {
-		const rv = {};
+	const isRequired = (row: FormRow) => row['required'] ?? true;
+	const isNotEmpty = (value) => value !== undefined && value !== '';
+	const alwaysTrue = (value) => true;
+	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
+	const passThrough = (value) => value;
+
+	const getValues = function (data: Array<FormRow>): Record<string, FieldState> {
+		const rv: Record<string, FieldState> = {};
 		for (const row of data) {
-			const serializer =
-				row['serializer'] !== undefined
-					? row['serializer']
-					: (value) => {
-							return value;
-						};
-			const defaultValidator =
-				isRequired(row['required'])
-					? notEmptyValue
-					: (value) => {
-							return true;
-						};
-			const deserializer =
-				row['deserializer'] !== undefined
-					? row['deserializer']
-					: (value) => {
-							return value;
-						};
+			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
+			const serializer = row['serializer'] !== undefined ? row['serializer'] : passThrough;
+			const deserializer = row['deserializer'] !== undefined ? row['deserializer'] : emptyToMissing;
 			const type = row['type'] !== undefined ? row['type'] : 'text';
 			// A checkbox is never "missing", so it defaults to false rather than ''
 			const emptyValue = type === 'checkbox' ? false : '';
-			const originalValue = row['value'] !== undefined ? serializer(row['value']) : emptyValue
+			const originalValue = row['value'] !== undefined ? serializer(row['value']) : emptyValue;
 			rv[row['key']] = {
 				type: type,
 				label: row['label'] || row['key'],
@@ -75,8 +63,8 @@
 	};
 
 	// Consecutive rows sharing a 'group' are rendered together under its legend
-	const groupRows = function (data) {
-		const rv = [];
+	const groupRows = function (data: Array<FormRow>): Array<RowBlock> {
+		const rv: Array<RowBlock> = [];
 		for (const row of data) {
 			const previous = rv[rv.length - 1];
 			if (row['group'] && previous && previous['group'] === row['group']) {
@@ -130,14 +118,9 @@
 				payload[key] = obj['files'];
 			} else {
 				// Others, need to pass the (deserialized) value
-				const deserializedOriginalValue = obj['deserializer'](obj['originalValue'])
-				const deserializedValue = obj['deserializer'](obj['value']);
-				if (
-					deserializedValue !== ''
-					&& deserializedValue !== MISSING
-					&& deserializedValue !== deserializedOriginalValue
-				) {
-					payload[key] = deserializedValue;
+				if (obj['value'] !== obj['originalValue']) {
+					const v = obj['deserializer'](obj['value']);
+					if (v !== MISSING) payload[key] = v;
 				}
 			}
 		}
@@ -146,25 +129,34 @@
 </script>
 
 {#snippet field(row)}
-	{@const { label, key, value, serializer, deserializer, selectFrom, validate, required, hint, hintTone, note, group, ...inputAttrs } = row}
+	{@const {
+		label,
+		key,
+		value,
+		serializer,
+		deserializer,
+		selectFrom,
+		validate,
+		required,
+		hint,
+		hintTone,
+		note,
+		group,
+		...inputAttrs
+	} = row}
 	{@const invalid = formDataValues[key]['touched'] && !isValid(formDataValues[key], values)}
 	<div class="field" class:inline={row['type'] === 'checkbox'}>
 		{#if row['type'] === 'checkbox'}
 			<!-- A checkbox reads as its own sentence, so it keeps its label beside it
 			     rather than under a kicker. -->
-			<input
-				id={key}
-				type="checkbox"
-				bind:checked={formDataValues[key]['value']}
-				{...inputAttrs}
-			/>
+			<input id={key} type="checkbox" bind:checked={formDataValues[key]['value']} {...inputAttrs} />
 			<label class="check" for={key}>{label || key}</label>
 		{:else}
 			<label class="label" for={key}>
 				{label || key}
 				{#if note}
 					<em class="note">{note}</em>
-				{:else if !isRequired(required)}
+				{:else if !isRequired(row)}
 					<em class="optional">Optional</em>
 				{/if}
 			</label>
@@ -184,8 +176,7 @@
 						bind:value={formDataValues[key]['value']}
 						onblur={() => (formDataValues[key]['touched'] = true)}
 						aria-invalid={invalid}
-						{...inputAttrs}
-					></textarea>
+						{...inputAttrs}></textarea>
 				{:else}
 					<input
 						id={key}

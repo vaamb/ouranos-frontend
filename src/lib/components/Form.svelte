@@ -1,5 +1,7 @@
-<script>
+<script lang="ts">
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
+
+	import type { FormRow } from '$lib/types.ts';
 
 	import { isEmpty, isObject } from '$lib/utils/functions.js';
 	import { MISSING } from '$lib/utils/consts.js';
@@ -13,27 +15,30 @@
 		onconfirm = (payload) => {},
 		oncancel = () => {}
 	} = $props();
-	// [{
-	//   label: "The input", key: "the_input", value: "the value"
-	//   serializer: undefined | function(value), deserializer: undefined | function(value),
-	//   selectFrom: [{ label: "The input", value: "the_value" }]
-	//   validate: undefined | function(value, values) { return value === values["other"] },
-	//   required: true
-	//   hint: "Rendered under the input"
-	//   hintTone: "--critical-red"  // a hint that reports on the value, not on the field
-	//   note: "From invitation"  // chip beside the label, says why the field is as it is
-	//   group: "Runs"  // consecutive rows sharing it are laid out together
-	//   all remaining input parameters
-	// }]
+	// `data` is an array of `FormRow`, see `$lib/types.ts`
 
-	const isRequired = (row) => row['required'] ?? true;
+	// The live state of one field, seeded from its `FormRow`
+	type FieldState = {
+		type: string;
+		label: string;
+		originalValue: unknown;
+		value: unknown;
+		files: FileList | undefined;
+		touched: boolean;
+		validate: (value: unknown, values: Record<string, unknown>) => boolean;
+		deserializer: (value: unknown) => unknown;
+	};
+
+	type RowBlock = { group: string | undefined; rows: Array<FormRow> };
+
+	const isRequired = (row: FormRow) => row['required'] ?? true;
 	const isNotEmpty = (value) => value !== undefined && value !== '';
 	const alwaysTrue = (value) => true;
 	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
 	const passThrough = (value) => value;
 
-	const getValues = function (data) {
-		const rv = {};
+	const getValues = function (data: Array<FormRow>): Record<string, FieldState> {
+		const rv: Record<string, FieldState> = {};
 		for (const row of data) {
 			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
 			const serializer = row['serializer'] !== undefined ? row['serializer'] : passThrough;
@@ -58,8 +63,8 @@
 	};
 
 	// Consecutive rows sharing a 'group' are rendered together under its legend
-	const groupRows = function (data) {
-		const rv = [];
+	const groupRows = function (data: Array<FormRow>): Array<RowBlock> {
+		const rv: Array<RowBlock> = [];
 		for (const row of data) {
 			const previous = rv[rv.length - 1];
 			if (row['group'] && previous && previous['group'] === row['group']) {

@@ -70,6 +70,30 @@ export interface HeaderItem {
 	description?: string;
 }
 
+// Components
+export interface FormSelectChoice {
+	label?: string;
+	value: string;
+}
+
+// One field of a `Form`
+export interface FormRow {
+	label?: string;
+	key: string;
+	value?: unknown;
+	type?: string; // 'text' by default
+	serializer?: (value: any) => unknown; // Model/payload value -> input value, must be the inverse of `deserializer`
+	deserializer?: (value: any) => unknown; // Input value -> payload value, `MISSING` to leave it out of the payload
+	selectFrom?: Array<FormSelectChoice | string>;
+	validate?: (value: any, values: Record<string, unknown>) => boolean; // Ex. (value, values) => value === values['other']
+	required?: boolean; // true by default
+	hint?: string; // Rendered under the input
+	hintTone?: string; // A hint that reports on the value, not on the field. Ex. '--critical-red',
+	note?: string; // Chip beside the label, says why the field is as it is. Ex. 'From invitation'
+	group?: string; // Consecutive rows sharing it are laid out together
+	[inputAttribute: string]: unknown; // All remaining input parameters
+}
+
 // Gaia state
 export interface Ecosystem {
 	uid: string;

@@ -120,6 +120,15 @@ export interface TableCrudPayload {
 	rowIndex: number | undefined;
 }
 
+// One field of both the create and the update `Form` of an entity. Its `FormRow` keys
+// are common to both forms, `create` / `update` override them for one form only.
+// `value` is left out: the update form takes it from the edited record
+export interface FieldSpec extends FormRow {
+	value?: never;
+	create?: Partial<FormRow> | false; // Create `Form` overrides, false: not in that form
+	update?: Partial<FormRow> | false; // Update `Form` overrides, false: not in that form
+}
+
 // Gaia state
 export interface Ecosystem {
 	uid: string;

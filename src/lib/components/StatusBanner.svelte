@@ -1,9 +1,9 @@
 <script>
 	import { page } from '$app/state';
 
-	import { appState, gaiaState } from '$lib/store.svelte.js';
-	import { CONNECTION_STATUS } from '$lib/utils/consts.js';
-	import { slugify } from '$lib/utils/functions.js';
+	import { appState, gaiaState } from '$lib/store.svelte.ts';
+	import { CONNECTION_STATUS } from '$lib/utils/consts.ts';
+	import { slugify } from '$lib/utils/functions.ts';
 
 	// Enums
 	const PAGE_TYPE = {

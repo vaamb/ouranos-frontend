@@ -12,14 +12,14 @@
 	import Modal from '$lib/components/Modal.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
 	import { servicesState } from '$lib/store.svelte.ts';
 	import {
 		capitalize,
 		getStatusClass,
 		formatDateTime,
 		serviceEnabled
-	} from '$lib/utils/functions.js';
+	} from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

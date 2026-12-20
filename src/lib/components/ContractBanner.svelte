@@ -1,5 +1,5 @@
 <script>
-	import { appState } from '$lib/store.svelte.js';
+	import { appState } from '$lib/store.svelte.ts';
 </script>
 
 {#if appState.anyContractMismatch}

@@ -4,9 +4,9 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
 	import { gaiaState } from '$lib/store.svelte.ts';
-	import { capitalize, formatDateTime } from "$lib/utils/functions.js";
+	import { capitalize, formatDateTime } from "$lib/utils/functions.ts";
 
 	// Crud-related variables and functions
 	let crudDataIndex = $state(null);

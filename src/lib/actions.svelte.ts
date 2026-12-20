@@ -20,7 +20,7 @@ import {
 	fetchServerCurrentData,
 	fetchServerHistoricData,
 	fetchWeatherForecast
-} from '$lib/queries.js';
+} from '$lib/queries.ts';
 import {
 	type ActuatorTurnTo,
 	type HardwareLevel,
@@ -28,15 +28,15 @@ import {
 	API_URL,
 	APP_MODE,
 	getAppMode
-} from '$lib/utils/consts.js';
-import { createFlashMessage, createUser } from '$lib/utils/factories.js';
-import { isEmpty } from '$lib/utils/functions.js';
+} from '$lib/utils/consts.ts';
+import { createFlashMessage, createUser } from '$lib/utils/factories.ts';
+import { isEmpty } from '$lib/utils/functions.ts';
 import {
 	connectSocketio,
 	disconnectSocketio,
 	startUserHeartbeat,
 	stopUserHeartbeat
-} from '$lib/socketio.svelte.js';
+} from '$lib/socketio.svelte.ts';
 import {
 	appState,
 	gaiaState,
@@ -44,7 +44,7 @@ import {
 	getKey,
 	infraState,
 	servicesState
-} from '$lib/store.svelte.js';
+} from '$lib/store.svelte.ts';
 
 interface LogInResult {
 	success: boolean;

@@ -9,12 +9,12 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest, syncEcosystemNycthemeralCycleData } from '$lib/actions.svelte.js';
+	import { crudRequest, syncEcosystemNycthemeralCycleData } from '$lib/actions.svelte.ts';
 	import {
 		fetchEcosystemEnvironmentParameters,
 		fetchEcosystemHardware,
 		fetchEcosystemWeatherEvents
-	} from '$lib/queries.js';
+	} from '$lib/queries.ts';
 
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
 	import {
@@ -24,7 +24,7 @@
 		hardwareTypes,
 		permissions,
 		weatherParameters
-	} from '$lib/utils/consts.js';
+	} from '$lib/utils/consts.ts';
 	import { formRows } from '$lib/utils/fields.ts';
 	import {
 		capitalize,
@@ -33,7 +33,7 @@
 		formatDateTime,
 		joinTags,
 		splitTags
-	} from '$lib/utils/functions.js';
+	} from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

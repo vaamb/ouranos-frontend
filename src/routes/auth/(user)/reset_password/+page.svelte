@@ -6,8 +6,8 @@
 	import Form from '$lib/components/Form.svelte';
 	import TokenGate from '$lib/components/TokenGate.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { isPasswordValid } from '$lib/utils/functions.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { isPasswordValid } from '$lib/utils/functions.ts';
 
 	const formData = [
 		{

@@ -1,6 +1,6 @@
 <script>
-	import { appState } from '$lib/store.svelte.js';
-	import { permissions } from '$lib/utils/consts.js';
+	import { appState } from '$lib/store.svelte.ts';
+	import { permissions } from '$lib/utils/consts.ts';
 
 	// The actuator's control panel: what it is doing right now, and the three ways
 	// to change it. Two orthogonal channels, never mixed — colour says on/off, and

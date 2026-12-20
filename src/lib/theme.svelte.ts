@@ -2,9 +2,9 @@ import { browser } from '$app/environment';
 
 import type { SunTimes } from '$lib/types.ts';
 
-import { fetchSuntimes } from '$lib/queries.js';
+import { fetchSuntimes } from '$lib/queries.ts';
 import { servicesState } from '$lib/store.svelte.ts';
-import { serviceEnabled } from '$lib/utils/functions.js';
+import { serviceEnabled } from '$lib/utils/functions.ts';
 
 export const THEME_MODES = ['auto', 'light', 'dark'] as const;
 

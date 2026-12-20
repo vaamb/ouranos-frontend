@@ -2,11 +2,11 @@
 	import Calendar from '$lib/components/Calendar.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { fetchCalendarEvents } from '$lib/queries.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { fetchCalendarEvents } from '$lib/queries.ts';
 	import { appState } from '$lib/store.svelte.ts';
 	import { useHeaderItems } from '$lib/components/header/header.svelte.ts';
-	import { formatDate } from '$lib/utils/functions.js';
+	import { formatDate } from '$lib/utils/functions.ts';
 
 	const now = new Date();
 	let month = $state(now.getMonth());

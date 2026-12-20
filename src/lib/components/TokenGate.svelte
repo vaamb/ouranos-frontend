@@ -8,7 +8,7 @@
 	import AuthSheet from '$lib/components/AuthSheet.svelte';
 	import Form from '$lib/components/Form.svelte';
 
-	import { checkJWT, formatDate, formatTimeShort } from '$lib/utils/functions.js';
+	import { checkJWT, formatDate, formatTimeShort } from '$lib/utils/functions.ts';
 
 	let {
 		sub, // The expected JWT subject: 'registration' | 'confirmation' | 'reset_password'

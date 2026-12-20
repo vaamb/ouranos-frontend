@@ -6,8 +6,8 @@ import {
 	fetchServices,
 	fetchWarnings,
 	fetchWikiTopics
-} from '$lib/queries.js';
-import { createUser } from '$lib/utils/factories.js';
+} from '$lib/queries.ts';
+import { createUser } from '$lib/utils/factories.ts';
 
 export async function load({ cookies, parent, request }) {
 	const { userData } = await parent();

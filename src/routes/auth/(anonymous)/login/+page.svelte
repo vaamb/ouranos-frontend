@@ -6,7 +6,7 @@
 	import AuthSheet from '$lib/components/AuthSheet.svelte';
 	import Form from '$lib/components/Form.svelte';
 
-	import { logIn } from '$lib/actions.svelte.js';
+	import { logIn } from '$lib/actions.svelte.ts';
 
 	// Need to store the previous page as it is set to null when using `logIn`
 	const previousPage = navigating.from ? navigating.from.url.pathname : '/';

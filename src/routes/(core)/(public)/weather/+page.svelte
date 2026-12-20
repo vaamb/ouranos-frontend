@@ -7,12 +7,12 @@
 	import WeatherIcon from '$lib/components/WeatherIcon.svelte';
 
 	import { useHeaderItems } from '$lib/components/header/header.svelte.ts';
-	import { syncWeatherForecast } from '$lib/actions.svelte.js';
-	import { fetchSuntimes } from '$lib/queries.js';
+	import { syncWeatherForecast } from '$lib/actions.svelte.ts';
+	import { fetchSuntimes } from '$lib/queries.ts';
 	import { servicesState } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
-	import { days } from '$lib/utils/consts.js';
-	import { capitalize, formatTimeShort, isEmpty, serviceEnabled } from '$lib/utils/functions.js';
+	import { days } from '$lib/utils/consts.ts';
+	import { capitalize, formatTimeShort, isEmpty, serviceEnabled } from '$lib/utils/functions.ts';
 
 	let suntimes = $derived(servicesState.suntimes);
 

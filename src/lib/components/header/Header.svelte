@@ -5,8 +5,8 @@
 
 	import HeaderItem from '$lib/components/header/HeaderItem.svelte';
 
-	import { logOut } from '$lib/actions.svelte.js';
-	import { permissions } from '$lib/utils/consts.js';
+	import { logOut } from '$lib/actions.svelte.ts';
+	import { permissions } from '$lib/utils/consts.ts';
 	import { appState, gaiaState } from '$lib/store.svelte.ts';
 	import { THEME_LABELS, THEME_MODES, themeState } from '$lib/theme.svelte.ts';
 

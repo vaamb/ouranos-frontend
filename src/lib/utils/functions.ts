@@ -15,7 +15,7 @@ import {
 	type EventLevel,
 	months,
 	type ServiceType
-} from '$lib/utils/consts.js';
+} from '$lib/utils/consts.ts';
 
 export class InvalidTokenError extends Error {}
 

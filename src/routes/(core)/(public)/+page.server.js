@@ -8,10 +8,10 @@ import {
 	fetchServerCurrentData,
 	fetchSuntimes,
 	fetchWeatherForecast
-} from '$lib/queries.js';
-import { permissions } from '$lib/utils/consts.js';
-import { createUser } from '$lib/utils/factories.js';
-import { capitalize, dynamicSort, isConnected, serviceEnabled } from '$lib/utils/functions.js';
+} from '$lib/queries.ts';
+import { permissions } from '$lib/utils/consts.ts';
+import { createUser } from '$lib/utils/factories.ts';
+import { capitalize, dynamicSort, isConnected, serviceEnabled } from '$lib/utils/functions.ts';
 import { getKey } from '$lib/store.svelte.ts';
 
 export async function load({ cookies, parent, request }) {

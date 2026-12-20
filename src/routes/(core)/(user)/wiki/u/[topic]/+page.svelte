@@ -4,9 +4,9 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { fetchWikiArticles } from '$lib/queries.js';
-	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { fetchWikiArticles } from '$lib/queries.ts';
+	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.ts';
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 
 	let { data } = $props();

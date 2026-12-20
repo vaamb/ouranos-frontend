@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
 
-import { fetchUserDescription } from '$lib/queries.js';
-import { createUser } from '$lib/utils/factories.js';
-import { permissions } from '$lib/utils/consts.js';
+import { fetchUserDescription } from '$lib/queries.ts';
+import { createUser } from '$lib/utils/factories.ts';
+import { permissions } from '$lib/utils/consts.ts';
 
 export async function load({ cookies, params, parent, request }) {
 	const rv = {

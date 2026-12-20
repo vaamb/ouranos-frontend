@@ -26,7 +26,7 @@ import type {
 
 import { createUser } from '$lib/utils/factories.ts';
 import { CONNECTION_STATUS } from '$lib/utils/consts.ts';
-import { capitalize, dynamicSort } from '$lib/utils/functions.js';
+import { capitalize, dynamicSort } from '$lib/utils/functions.ts';
 
 class AppState {
 	contractsMismatch = $state<Record<string, boolean>>({ rest: false, socketio: false });

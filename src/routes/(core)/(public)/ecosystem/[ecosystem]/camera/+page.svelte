@@ -6,11 +6,11 @@
 	import Image from '$lib/components/Image.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { fetchCameraPicturesInfo } from '$lib/queries.js';
-	import { joinRoom, leaveRoom, socketio } from '$lib/socketio.svelte.js';
+	import { fetchCameraPicturesInfo } from '$lib/queries.ts';
+	import { joinRoom, leaveRoom, socketio } from '$lib/socketio.svelte.ts';
 	import { gaiaState } from '$lib/store.svelte.ts';
-	import { STATIC_URL } from '$lib/utils/consts.js';
-	import { capitalize, dynamicSort, formatDateTime, slugify } from '$lib/utils/functions.js';
+	import { STATIC_URL } from '$lib/utils/consts.ts';
+	import { capitalize, dynamicSort, formatDateTime, slugify } from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

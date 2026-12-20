@@ -21,13 +21,13 @@
 		syncEcosystemActuatorsState,
 		syncEcosystemNycthemeralCycleData,
 		updateActuatorMode
-	} from '$lib/actions.svelte.js';
-	import { fetchEcosystemActuatorRecords } from '$lib/queries.js';
+	} from '$lib/actions.svelte.ts';
+	import { fetchEcosystemActuatorRecords } from '$lib/queries.ts';
 	import { gaiaState, getKey } from '$lib/store.svelte.ts';
 
-	import { socketio } from '$lib/socketio.svelte.js';
-	import { actuatorTypes } from '$lib/utils/consts.js';
-	import { humanize, sortActuatorGroups } from '$lib/utils/functions.js';
+	import { socketio } from '$lib/socketio.svelte.ts';
+	import { actuatorTypes } from '$lib/utils/consts.ts';
+	import { humanize, sortActuatorGroups } from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

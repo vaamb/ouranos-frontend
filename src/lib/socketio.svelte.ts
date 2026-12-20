@@ -1,10 +1,14 @@
 import { Manager } from 'socket.io-client';
 
 import type {
+	ActuatorStatePayload,
 	EcosystemActuatorState,
-	EcosystemManagement,
-	EcosystemNycthemeralCycle,
-	ServerData,
+	EcosystemsHeartbeatPayload,
+	ManagementPayload,
+	NycthemeralInfoPayload,
+	RoomAckPayload,
+	SensorDataPayload,
+	ServerDataPayload,
 	WeatherCurrent,
 	WeatherDay,
 	WeatherHour
@@ -18,51 +22,6 @@ import {
 	infraState,
 	servicesState
 } from '$lib/store.svelte.js';
-
-// Payloads sent by the server. Dates arrive as ISO strings
-interface RoomAckPayload {
-	result: 'success' | 'failure';
-	room: string;
-	reason?: string; // Only on failure
-}
-
-interface EcosystemsHeartbeatPayload {
-	engine_uid: string;
-	ecosystems: Array<{ uid: string; status: boolean }>;
-}
-
-interface ServerDataPayload extends Omit<ServerData, 'timestamp'> {
-	uid: string;
-	timestamp: string;
-}
-
-interface ActuatorStatePayload extends EcosystemActuatorState {
-	ecosystem_uid: string;
-}
-
-interface SensorDataPayload {
-	ecosystem_uid: string;
-	sensor_uid: string;
-	measure: string;
-	timestamp: string;
-	value: number;
-}
-
-interface NycthemeralInfoPayload {
-	uid: string;
-	data: Omit<EcosystemNycthemeralCycle, 'uid' | 'name' | 'span' | 'lighting'> & {
-		span: number; // gv.NycthemeralSpanMethod, 0: fixed, 2: mimic
-		lighting: number; // gv.LightingMethod, 0: fixed, 1: elongate
-	};
-}
-
-// Lacks the `actuators` and `recent_picture` the REST management has
-interface ManagementPayload {
-	uid: string;
-	data: Omit<EcosystemManagement, 'uid' | 'name' | 'actuators' | 'recent_picture'> & {
-		switches: boolean;
-	};
-}
 
 // Socket.IO manager, connection and disconnection
 const manager = new Manager(BACKEND_URL, {

@@ -40,11 +40,16 @@
   unchanged (#395)
 - A failed sign-in that wasn't a 401 or a 500 (the network down, a timeout, a 502) left the
   login page silent. It now shows the generic error message (#398)
+- Live socket updates no longer wipe data sent by other engines: the historic sensor data,
+  the lighting cycles and the managements are updated per ecosystem rather than replaced.
+  The lighting span was always shown as "mimic", and an actuator level of 0 as no level
+  (#400)
 
 ### Development
-- TypeScript migration continued: `consts`, `factories`, `queries`, `functions` and `actions`
-  are now TypeScript files, `.ts` files can be imported directly, and `Form` and `Table` are
-  partially typed (#388, #389, #390, #391, #392, #393, #394, #397, #398)
+- TypeScript migration continued: `consts`, `factories`, `queries`, `functions`, `actions`
+  and `socketio` are now TypeScript files, `.ts` files can be imported directly, and `Form`
+  and `Table` are partially typed (#388, #389, #390, #391, #392, #393, #394, #397, #398,
+  #400)
 - `Form` only deserializes the fields that were edited, and leaves out any field whose value
   deserializes to the new `MISSING` sentinel, which is the default for an empty field
   (#387, #394)

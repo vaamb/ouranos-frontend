@@ -1,5 +1,14 @@
 import { Manager } from 'socket.io-client';
 
+import type {
+	EcosystemActuatorState,
+	EcosystemManagement,
+	EcosystemNycthemeralCycle,
+	ServerData,
+	WeatherCurrent,
+	WeatherDay,
+	WeatherHour
+} from '$lib/types.ts';
 import { APP_MODE, BACKEND_URL, getAppMode, SOCKETIO_CONTRACT } from '$lib/utils/consts.js';
 import {
 	appState,
@@ -10,6 +19,51 @@ import {
 	servicesState
 } from '$lib/store.svelte.js';
 
+// Payloads sent by the server. Dates arrive as ISO strings
+interface RoomAckPayload {
+	result: 'success' | 'failure';
+	room: string;
+	reason?: string; // Only on failure
+}
+
+interface EcosystemsHeartbeatPayload {
+	engine_uid: string;
+	ecosystems: Array<{ uid: string; status: boolean }>;
+}
+
+interface ServerDataPayload extends Omit<ServerData, 'timestamp'> {
+	uid: string;
+	timestamp: string;
+}
+
+interface ActuatorStatePayload extends EcosystemActuatorState {
+	ecosystem_uid: string;
+}
+
+interface SensorDataPayload {
+	ecosystem_uid: string;
+	sensor_uid: string;
+	measure: string;
+	timestamp: string;
+	value: number;
+}
+
+interface NycthemeralInfoPayload {
+	uid: string;
+	data: Omit<EcosystemNycthemeralCycle, 'uid' | 'name' | 'span' | 'lighting'> & {
+		span: number; // gv.NycthemeralSpanMethod, 0: fixed, 2: mimic
+		lighting: number; // gv.LightingMethod, 0: fixed, 1: elongate
+	};
+}
+
+// Lacks the `actuators` and `recent_picture` the REST management has
+interface ManagementPayload {
+	uid: string;
+	data: Omit<EcosystemManagement, 'uid' | 'name' | 'actuators' | 'recent_picture'> & {
+		switches: boolean;
+	};
+}
+
 // Socket.IO manager, connection and disconnection
 const manager = new Manager(BACKEND_URL, {
 	autoConnect: false,
@@ -19,23 +73,25 @@ const manager = new Manager(BACKEND_URL, {
 
 export const socketio = manager.socket('/', { auth: { socketio_contract: SOCKETIO_CONTRACT } });
 
-export const connectSocketio = function () {
+export const connectSocketio = function (): void {
 	socketio.connect();
 };
 
-export const disconnectSocketio = function () {
+export const disconnectSocketio = function (): void {
 	socketio.disconnect();
 };
 
-let joinedRooms = new Set();
+// Plain bookkeeping to rejoin the rooms on reconnection, never read reactively
+// eslint-disable-next-line svelte/prefer-svelte-reactivity
+const joinedRooms = new Set<string>();
 
 // Ping-related events
-let latencyArray = [];
-let pingTime = null;
-let pingLoop = null;
+let latencyArray: Array<number> = [];
+let pingTime: number | null = null;
+let pingLoop: ReturnType<typeof setInterval> | undefined = undefined;
 
-const pingServer = function () {
-	pingTime = new Date();
+const pingServer = function (): void {
+	pingTime = Date.now();
 	socketio.emit('ping');
 };
 
@@ -43,7 +99,7 @@ socketio.on('connect', () => {
 	clearInterval(pingLoop); // Just in case
 	pingLoop = setInterval(pingServer, 10000);
 	for (const room of joinedRooms) {
-		joinRoom(room)
+		joinRoom(room);
 	}
 });
 
@@ -51,7 +107,7 @@ socketio.on('disconnect', () => {
 	clearInterval(pingLoop);
 });
 
-socketio.on('connect_error', (error) => {
+socketio.on('connect_error', (error: Error & { data?: Record<string, unknown> }) => {
 	if (error['data']?.['reason'] === 'incompatible_socketio_contract') {
 		// server rejected the handshake because SocketIO contract versions are incompatible
 		appState.contractsMismatch['socketio'] = true;
@@ -65,7 +121,10 @@ socketio.on('connect_error', (error) => {
 socketio.on('pong', () => {
 	const now = new Date();
 	appState.pingServerLastSeen = now;
-	latencyArray.push(now - pingTime);
+	if (pingTime === null) {
+		return;
+	}
+	latencyArray.push(now.getTime() - pingTime);
 	latencyArray = latencyArray.slice(-5);
 	let sum = 0;
 	for (let i = 0; i < latencyArray.length; i++) {
@@ -75,19 +134,19 @@ socketio.on('pong', () => {
 });
 
 // User-related events
-let userHeartbeatLoop = null;
+let userHeartbeatLoop: ReturnType<typeof setInterval> | undefined = undefined;
 
-const userHeartbeat = function () {
+const userHeartbeat = function (): void {
 	socketio.emit('user_heartbeat');
 };
 
-export const startUserHeartbeat = function () {
+export const startUserHeartbeat = function (): void {
 	userHeartbeat(); // Send a first heartbeat
 	clearInterval(userHeartbeatLoop); // Just in case
 	userHeartbeatLoop = setInterval(userHeartbeat, 30000);
 };
 
-export const stopUserHeartbeat = function () {
+export const stopUserHeartbeat = function (): void {
 	userHeartbeat(); // Send a last heartbeat
 	clearInterval(userHeartbeatLoop);
 };
@@ -97,12 +156,12 @@ socketio.on('user_heartbeat_ack', () => {
 });
 
 // Rooms
-export const joinRoom = function (roomName) {
+export const joinRoom = function (roomName: string): void {
 	socketio.emit('join_room', roomName);
 	joinedRooms.add(roomName);
 };
 
-socketio.on('join_room_ack', (data) => {
+socketio.on('join_room_ack', (data: RoomAckPayload) => {
 	if (data['result'] === 'failure') {
 		const appMode = getAppMode();
 		if (appMode === APP_MODE.development) {
@@ -115,12 +174,12 @@ socketio.on('join_room_ack', (data) => {
 	}
 });
 
-export const leaveRoom = function (roomName) {
+export const leaveRoom = function (roomName: string): void {
 	socketio.emit('leave_room', roomName);
 	joinedRooms.delete(roomName);
 };
 
-socketio.on('leave_room_ack', (data) => {
+socketio.on('leave_room_ack', (data: RoomAckPayload) => {
 	if (data['result'] === 'failure') {
 		const appMode = getAppMode();
 		if (appMode === APP_MODE.development) {
@@ -134,20 +193,20 @@ socketio.on('leave_room_ack', (data) => {
 });
 
 // Weather
-socketio.on('weather_current', (data) => {
+socketio.on('weather_current', (data: WeatherCurrent) => {
 	servicesState.weatherCurrently = data;
 });
 
-socketio.on('weather_hourly', (data) => {
+socketio.on('weather_hourly', (data: Array<WeatherHour>) => {
 	servicesState.weatherHourly = data;
 });
 
-socketio.on('weather_daily', (data) => {
+socketio.on('weather_daily', (data: Array<WeatherDay>) => {
 	servicesState.weatherDaily = data;
 });
 
 // Ecosystems
-socketio.on('ecosystems_heartbeat', (data) => {
+socketio.on('ecosystems_heartbeat', (data: EcosystemsHeartbeatPayload) => {
 	const now = new Date();
 	if (gaiaState.enginesState[data['engine_uid']]) {
 		gaiaState.enginesState[data['engine_uid']]['last_seen'] = now;
@@ -163,7 +222,7 @@ socketio.on('ecosystems_heartbeat', (data) => {
 	}
 });
 
-socketio.on('current_server_data', (data) => {
+socketio.on('current_server_data', (data: ServerDataPayload) => {
 	//TODO: temporary workaround, to change
 	const serverUid = 'base_server';
 	const dataKey = getKey(serverUid);
@@ -173,21 +232,24 @@ socketio.on('current_server_data', (data) => {
 	}
 });
 
-socketio.on('actuators_data', (data) => {
-	const dataByEcosystem = data.reduce((acc, record) => {
-		const ecosystemUid = record['ecosystem_uid'];
-		if (!acc[ecosystemUid]) {
-			acc[ecosystemUid] = {};
-		}
-		acc[ecosystemUid][record['group']] = {
-			active: record['active'] || false,
-			level: record['level'] || null,
-			mode: record['mode'] || 'automatic',
-			status: record['status'] || false,
-			group: record['group']
-		};
-		return acc;
-	}, {});
+socketio.on('actuators_data', (data: Array<ActuatorStatePayload>) => {
+	const dataByEcosystem = data.reduce(
+		(acc, record) => {
+			const ecosystemUid = record['ecosystem_uid'];
+			if (!acc[ecosystemUid]) {
+				acc[ecosystemUid] = {};
+			}
+			acc[ecosystemUid][record['group']] = {
+				active: record['active'] || false,
+				level: record['level'] ?? null,
+				mode: record['mode'] || 'automatic',
+				status: record['status'] || false,
+				group: record['group']
+			};
+			return acc;
+		},
+		{} as Record<string, Record<string, EcosystemActuatorState>>
+	);
 
 	const currentEcosystemsActuatorData = gaiaState.ecosystemsActuatorsState;
 	for (const ecosystemUid in dataByEcosystem) {
@@ -199,7 +261,7 @@ socketio.on('actuators_data', (data) => {
 	gaiaState.ecosystemsActuatorsState = currentEcosystemsActuatorData;
 });
 
-socketio.on('current_sensors_data', (data) => {
+socketio.on('current_sensors_data', (data: Array<SensorDataPayload>) => {
 	for (const sensorRecord of data) {
 		const storageKey = getKey(
 			sensorRecord['ecosystem_uid'],
@@ -214,15 +276,15 @@ socketio.on('current_sensors_data', (data) => {
 	// Remove stale data
 	const now = Date.now();
 	for (const storageKey of Object.keys(gaiaState.ecosystemsSensorsDataCurrent)) {
-		if (gaiaState.ecosystemsSensorsDataCurrent[storageKey]['timestamp'] < now - 1000 * 60 * 5) {
+		const timestamp = gaiaState.ecosystemsSensorsDataCurrent[storageKey]['timestamp'];
+		if (timestamp.getTime() < now - 1000 * 60 * 5) {
 			delete gaiaState.ecosystemsSensorsDataCurrent[storageKey];
 		}
 	}
 });
 
-socketio.on('historic_sensors_data_update', (data) => {
+socketio.on('historic_sensors_data_update', (data: Array<SensorDataPayload>) => {
 	const maxValues = 6 * 24 * 7; // one record every 10 mins for a week
-	const updatedData = {};
 	for (const sensorRecord of data) {
 		const storageKey = getKey(
 			sensorRecord['ecosystem_uid'],
@@ -230,33 +292,47 @@ socketio.on('historic_sensors_data_update', (data) => {
 			sensorRecord['measure']
 		);
 		const currentData = getFreshStateData(gaiaState.ecosystemsSensorsDataHistoric, storageKey);
-		if (currentData === null || !currentData['values']) {
+		if (currentData === null || !('values' in currentData)) {
 			// No historic data, will wait for some to be loaded from api before appending new data
 			continue;
 		}
-		let values = currentData['values'];
-		values.push([sensorRecord['timestamp'], sensorRecord['value']]);
 		const timestamp = new Date(sensorRecord['timestamp']);
-		const lowerSpan = new Date(timestamp - 1000 * 60 * 60 * 24 * 7);
-		updatedData[storageKey] = {
+		const lowerSpan = new Date(timestamp.getTime() - 1000 * 60 * 60 * 24 * 7);
+		// The API sends the values' timestamps as strings too, they are left as is
+		const value: [Date, number] = [
+			sensorRecord['timestamp'] as unknown as Date,
+			sensorRecord['value']
+		];
+		gaiaState.ecosystemsSensorsDataHistoric[storageKey] = {
 			span: [lowerSpan, timestamp],
-			timestamp: new Date(sensorRecord['timestamp']),
-			values: values.slice(-maxValues)
+			timestamp: timestamp,
+			values: [...currentData['values'], value].slice(-maxValues)
 		};
 	}
-	gaiaState.ecosystemsSensorsDataHistoric = updatedData;
 });
 
-socketio.on('nycthemeral_info', (data) => {
-	data.forEach((ecosystem) => {
-		ecosystem['data']['lighting'] = ecosystem['data']['lighting'] ? 'elongate' : 'fixed';
-		ecosystem['data']['span'] = ecosystem['data']['lighting'] ? 'mimic' : 'fixed';
-	});
-	const updatedData = data.reduce((a, v) => ({ ...a, [v['uid']]: v['data'] }), {});
-	gaiaState.ecosystemsNycthemeralCycle = updatedData;
+// The payload only holds the sending engine's ecosystems, and no `name`
+socketio.on('nycthemeral_info', (data: Array<NycthemeralInfoPayload>) => {
+	for (const ecosystem of data) {
+		const dataKey = getKey(ecosystem['uid']);
+		gaiaState.ecosystemsNycthemeralCycle[dataKey] = {
+			...ecosystem['data'],
+			uid: ecosystem['uid'],
+			name: gaiaState.ecosystems[ecosystem['uid']]?.['name'] ?? ecosystem['uid'],
+			span: ecosystem['data']['span'] ? 'mimic' : 'fixed',
+			lighting: ecosystem['data']['lighting'] ? 'elongate' : 'fixed'
+		};
+	}
 });
 
-socketio.on('management', (data) => {
-	const updatedData = data.reduce((a, v) => ({ ...a, [v['uid']]: v['data'] }), {});
-	gaiaState.ecosystemsManagement = updatedData;
+// The payload only holds the sending engine's ecosystems, and lacks some fields (cf.
+// `ManagementPayload`), so it is merged into the REST-loaded entries
+socketio.on('management', (data: Array<ManagementPayload>) => {
+	for (const ecosystem of data) {
+		const dataKey = getKey(ecosystem['uid']);
+		gaiaState.ecosystemsManagement[dataKey] = {
+			...gaiaState.ecosystemsManagement[dataKey],
+			...ecosystem['data']
+		};
+	}
 });

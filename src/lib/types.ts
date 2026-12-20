@@ -308,6 +308,7 @@ export interface Server {
 	uid: string;
 	hostname: string;
 	start_time: Date;
+	last_seen: Date;
 	RAM_total: number;
 	DISK_total: number;
 }

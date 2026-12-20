@@ -38,11 +38,13 @@
   (#380)
 - Clearing an alarm, or an actuator group on update, now removes it instead of leaving it
   unchanged (#395)
+- A failed sign-in that wasn't a 401 or a 500 (the network down, a timeout, a 502) left the
+  login page silent. It now shows the generic error message (#398)
 
 ### Development
-- TypeScript migration continued: `consts`, `factories`, `queries` and `functions` are now
-  TypeScript files, `.ts` files can be imported directly, and `Form` is partially typed
-  (#388, #389, #390, #391, #392, #393, #394)
+- TypeScript migration continued: `consts`, `factories`, `queries`, `functions` and `actions`
+  are now TypeScript files, `.ts` files can be imported directly, and `Form` and `Table` are
+  partially typed (#388, #389, #390, #391, #392, #393, #394, #397, #398)
 - `Form` only deserializes the fields that were edited, and leaves out any field whose value
   deserializes to the new `MISSING` sentinel, which is the default for an empty field
   (#387, #394)

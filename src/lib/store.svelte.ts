@@ -7,6 +7,7 @@ import type {
 	EcosystemSensorRecord,
 	EcosystemSensorHistoricTimedValues,
 	EcosystemSensorSkeleton,
+	Empty,
 	Engine,
 	EngineState,
 	FlashMessage,
@@ -48,12 +49,14 @@ class GaiaState {
 	ecosystems = $state<Record<string, Ecosystem>>({});
 	ecosystemsActuatorsState = $state<Record<string, Record<string, EcosystemActuatorState>>>({});
 	ecosystemsManagement = $state<Record<string, EcosystemManagement>>({});
-	ecosystemsNycthemeralCycle = $state<Record<string, EcosystemNycthemeralCycle>>({});
+	ecosystemsNycthemeralCycle = $state<Record<string, EcosystemNycthemeralCycle | Empty>>({});
 	ecosystemsSensorsDataCurrent = $state<Record<string, EcosystemSensorRecord>>({});
-	ecosystemsSensorsDataHistoric = $state<Record<string, EcosystemSensorHistoricTimedValues>>({});
+	ecosystemsSensorsDataHistoric = $state<
+		Record<string, EcosystemSensorHistoricTimedValues | Empty>
+	>({});
 	ecosystemsSensorsSkeleton = $state<Record<string, Array<EcosystemSensorSkeleton>>>({});
 	ecosystemsState = $state<Record<string, EcosystemState>>({});
-	healthData = $state<Record<string, number>>({});
+	healthData = $state<Record<string, string | null>>({});
 	// engines
 	engines = $state<Record<string, Engine>>({});
 	enginesState = $state<Record<string, EngineState>>({});
@@ -76,7 +79,7 @@ export const gaiaState = new GaiaState();
 
 class InfraState {
 	servers = $state<Record<string, Server>>({});
-	serversCurrentData = $state<Record<string, ServerData | Record<string, never>>>({});
+	serversCurrentData = $state<Record<string, ServerData | Empty>>({});
 	serversHistoricData = $state<Record<string, Array<ServerData>>>({});
 
 	get serversIds() {
@@ -104,7 +107,10 @@ export const getKey = function (...args: Array<string>) {
 	return args.join('-');
 };
 
-export const getFreshStateData = function (state: Record<string, unknown>, storageKey: string) {
+export const getFreshStateData = function <T>(
+	state: Record<string, T>,
+	storageKey: string
+): T | null {
 	const now = new Date();
 	if (now.getTime() - appState.pingServerLastSeen.getTime() > 60000) {
 		return null;

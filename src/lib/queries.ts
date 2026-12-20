@@ -16,6 +16,7 @@ import type {
 	EcosystemSensorsCurrentData,
 	EcosystemState,
 	EcosystemWeatherEvent,
+	Empty,
 	Engine,
 	EngineState,
 	Hardware,
@@ -41,16 +42,14 @@ import {
 	LOCAL_API_URL,
 	SERVER_STATUS,
 	type HardwareLevel,
-	type ServerStatus
+	type ServerStatus,
+	type WeatherSection
 } from '$lib/utils/consts.ts';
 
 // Type for server-side callers that forward the user's cookie
 interface AuthOptions {
 	headers?: RawAxiosRequestHeaders;
 }
-
-// An empty record for when `fetch*` functions fail their request
-type Empty = Record<string, never>;
 
 // `fetchServers()` stamps each server with the time it was fetched
 type ServerInfo = Server & { last_seen: Date };
@@ -449,9 +448,7 @@ export const fetchCameraPicturesInfo = async function (
 };
 
 // Weather-related actions
-export const fetchWeatherForecast = async function (
-	exclude: Array<'currently' | 'hourly' | 'daily'> = []
-): Promise<{
+export const fetchWeatherForecast = async function (exclude: Array<WeatherSection> = []): Promise<{
 	currently: WeatherCurrent | undefined;
 	hourly: Array<WeatherHour>;
 	daily: Array<WeatherDay>;

@@ -114,6 +114,8 @@ export type ActuatorType = (typeof actuatorTypes)[number];
 export const actuatorModes = ['automatic', 'manual'] as const;
 export type ActuatorMode = (typeof actuatorModes)[number];
 
+export type ActuatorTurnTo = 'on' | 'off' | 'automatic';
+
 export const hardwareTypes = ['sensor', 'camera', ...actuatorTypes] as const;
 export type HardwareType = (typeof hardwareTypes)[number];
 
@@ -123,15 +125,10 @@ export type EventLevel = (typeof eventLevels)[number];
 export const eventVisibility = ['public', 'users', 'private'] as const;
 export type EventVisibility = (typeof eventVisibility)[number];
 
-export const serviceTypes = [
-	'weather',
-	'suntimes',
-	'calendar',
-	'wiki',
-	'email',
-	'logging'
-] as const;
+export const serviceTypes = ['weather', 'suntimes', 'calendar', 'wiki', 'email', 'logging'] as const;
 export type ServiceType = (typeof serviceTypes)[number];
+
+export type WeatherSection = 'currently' | 'hourly' | 'daily';
 
 export const days: ReadonlyArray<string> = [
 	'Sunday',

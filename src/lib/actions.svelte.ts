@@ -1,5 +1,15 @@
-import axios from 'axios';
+import axios, { type AxiosError, type AxiosRequestConfig } from 'axios';
 
+import type {
+	CrudAction,
+	EcosystemActuatorState,
+	EcosystemNycthemeralCycle,
+	EcosystemSensorHistoricTimedValues,
+	EcosystemSensorRecord,
+	EcosystemSensorSkeleton,
+	Empty,
+	ServerData
+} from '$lib/types.ts';
 import {
 	fetchEcosystemActuatorsState,
 	fetchEcosystemNycthemeralCycleData,
@@ -11,7 +21,14 @@ import {
 	fetchServerHistoricData,
 	fetchWeatherForecast
 } from '$lib/queries.js';
-import { API_URL, APP_MODE, getAppMode } from '$lib/utils/consts.js';
+import {
+	type ActuatorTurnTo,
+	type HardwareLevel,
+	type WeatherSection,
+	API_URL,
+	APP_MODE,
+	getAppMode
+} from '$lib/utils/consts.js';
 import { createFlashMessage, createUser } from '$lib/utils/factories.js';
 import { isEmpty } from '$lib/utils/functions.js';
 import {
@@ -29,6 +46,11 @@ import {
 	servicesState
 } from '$lib/store.svelte.js';
 
+interface LogInResult {
+	success: boolean;
+	msg: string | null;
+}
+
 // Flash messages utility functions
 const ERROR_MSG =
 	'There was one or more error(s) while processing your request. Please contact the administrator.';
@@ -38,7 +60,7 @@ const ERROR_MSG =
 // (the network is down, it timed out, it was aborted), a response can come back
 // with an empty body, and FastAPI's `detail` is an array on a validation error.
 // None of them can be walked blindly.
-const describeError = function (error) {
+const describeError = function (error: AxiosError<string | { detail?: unknown } | null>): string {
 	const data = error['response']?.['data'];
 	if (data === undefined || data === null || data === '') {
 		return error['message'] ?? 'The request failed before the server answered it.';
@@ -53,7 +75,7 @@ const describeError = function (error) {
 	return JSON.stringify(data);
 };
 
-const setFlashMsgError = function (error) {
+const setFlashMsgError = function (error: AxiosError<string | { detail?: unknown } | null>) {
 	const appMode = getAppMode();
 	let errorMsg;
 	// No title and no timeout: the toast titles itself 'Failed' and stays put
@@ -67,7 +89,7 @@ const setFlashMsgError = function (error) {
 	appState.flashMessages.push(errorMsg);
 };
 
-export const probePath = async function (path) {
+export const probePath = async function (path: string): Promise<boolean> {
 	return await axios
 		.get(path)
 		.then((response) => {
@@ -85,7 +107,11 @@ export const extendSessionCookie = async function () {
 	});
 };
 
-export const logIn = async function (username, password, remember = false) {
+export const logIn = async function (
+	username: string,
+	password: string,
+	remember: boolean = false
+): Promise<LogInResult> {
 	return axios
 		.get(`${API_URL}/auth/login`, {
 			withCredentials: true,
@@ -110,12 +136,12 @@ export const logIn = async function (username, password, remember = false) {
 					success: true,
 					msg: null
 				};
-			} else {
-				return {
-					success: false,
-					msg: ERROR_MSG
-				};
 			}
+			// Any other return
+			return {
+				success: false,
+				msg: ERROR_MSG
+			};
 		})
 		.catch((error) => {
 			if (error.response) {
@@ -124,13 +150,13 @@ export const logIn = async function (username, password, remember = false) {
 						success: false,
 						msg: error.response.data.detail
 					};
-				} else if (error.response.status === 500) {
-					return {
-						success: false,
-						msg: ERROR_MSG
-					};
 				}
 			}
+			// Any other error
+			return {
+				success: false,
+				msg: ERROR_MSG
+			};
 		});
 };
 
@@ -155,12 +181,15 @@ export const logOut = function () {
 };
 
 // Engines and Ecosystems related utility functions
-const checkSensorDataRecency = function (sensorData, minuteModulo) {
+const checkSensorDataRecency = function (
+	sensorData: { timestamp: Date } | Empty,
+	minuteModulo: number
+): boolean {
 	if (!isEmpty(sensorData)) {
-		const timestamp = new Date(sensorData['timestamp']);
+		const timestamp = new Date(sensorData['timestamp']).getTime();
 		const timeSinceLastRecordThreshold = timestamp % (minuteModulo * 60 * 1000);
 		const lastRecordThreshold = timestamp - timeSinceLastRecordThreshold;
-		const now = new Date();
+		const now = Date.now();
 		return now - lastRecordThreshold <= (minuteModulo + 1) * 60 * 1000;
 	} else {
 		return false;
@@ -168,7 +197,9 @@ const checkSensorDataRecency = function (sensorData, minuteModulo) {
 };
 
 // Ecosystems-related actions
-export const syncEcosystemNycthemeralCycleData = async function (ecosystemUID) {
+export const syncEcosystemNycthemeralCycleData = async function (
+	ecosystemUID: string
+): Promise<EcosystemNycthemeralCycle | Empty> {
 	const dataKey = getKey(ecosystemUID);
 	const storedData = getFreshStateData(gaiaState.ecosystemsNycthemeralCycle, dataKey);
 	if (storedData !== null) {
@@ -179,7 +210,9 @@ export const syncEcosystemNycthemeralCycleData = async function (ecosystemUID) {
 	return data;
 };
 
-export const syncEcosystemActuatorsState = async function (ecosystemUID) {
+export const syncEcosystemActuatorsState = async function (
+	ecosystemUID: string
+): Promise<Record<string, EcosystemActuatorState>> {
 	const dataKey = getKey(ecosystemUID);
 	const storedData = getFreshStateData(gaiaState.ecosystemsActuatorsState, dataKey);
 	if (storedData !== null) {
@@ -190,8 +223,16 @@ export const syncEcosystemActuatorsState = async function (ecosystemUID) {
 	return data;
 };
 
-export const syncSensorCurrentData = async function (ecosystemUID, sensorUID, measure) {
-	const dataKey = sensorUID !== 'priming' ? getKey(ecosystemUID, sensorUID, measure) : 'priming';
+// `ecosystemUID` and `measure` are only undefined when `sensorUID` is 'priming'
+export const syncSensorCurrentData = async function (
+	ecosystemUID: string | undefined,
+	sensorUID: string,
+	measure: string | undefined
+): Promise<EcosystemSensorRecord | Empty | undefined> {
+	const dataKey =
+		sensorUID !== 'priming'
+			? getKey(ecosystemUID as string, sensorUID, measure as string)
+			: 'priming';
 	const storedData = getFreshStateData(gaiaState.ecosystemsSensorsDataCurrent, dataKey);
 	if (storedData !== null && checkSensorDataRecency(storedData, 1)) {
 		return storedData;
@@ -200,7 +241,7 @@ export const syncSensorCurrentData = async function (ecosystemUID, sensorUID, me
 	if (isEmpty(data)) {
 		return {};
 	}
-	const accumulator = {};
+	const accumulator: Record<string, EcosystemSensorRecord> = {};
 	for (const ecosystem of data) {
 		for (const sensorRecord of ecosystem['values']) {
 			const storageKey = getKey(
@@ -214,11 +255,11 @@ export const syncSensorCurrentData = async function (ecosystemUID, sensorUID, me
 			};
 		}
 	}
-	// Special case when 'priming' the store
+	// Special case when 'priming' the store, only its timestamp is ever read
 	if (dataKey === 'priming') {
 		accumulator[dataKey] = {
 			timestamp: new Date(),
-			value: true
+			value: 1
 		};
 	}
 	gaiaState.ecosystemsSensorsDataCurrent = accumulator;
@@ -226,18 +267,18 @@ export const syncSensorCurrentData = async function (ecosystemUID, sensorUID, me
 };
 
 export const syncSensorHistoricData = async function (
-	ecosystemUID,
-	sensorUID,
-	measure,
-	sensorLevel = 'environment'
-) {
+	ecosystemUID: string,
+	sensorUID: string,
+	measure: string,
+	sensorLevel: HardwareLevel = 'environment'
+): Promise<EcosystemSensorHistoricTimedValues | Empty> {
 	const dataKey = getKey(ecosystemUID, sensorUID, measure);
 	const storedData = getFreshStateData(gaiaState.ecosystemsSensorsDataHistoric, dataKey);
 	if (storedData !== null && checkSensorDataRecency(storedData, 10)) {
 		return storedData;
 	}
 	// sensorLevel in ['environment', 'plants', 'ecosystem']
-	let windowLength;
+	let windowLength: number;
 	if (['environment', 'plants'].includes(sensorLevel)) {
 		windowLength = 7;
 	} else if (sensorLevel === 'ecosystem') {
@@ -250,8 +291,11 @@ export const syncSensorHistoricData = async function (
 	return data;
 };
 
-export const syncEcosystemSensorsSkeleton = async function (ecosystemUID, level = null) {
-	const dataKey = getKey(ecosystemUID, level);
+export const syncEcosystemSensorsSkeleton = async function (
+	ecosystemUID: string,
+	level: HardwareLevel | null = null
+): Promise<Array<EcosystemSensorSkeleton>> {
+	const dataKey = getKey(ecosystemUID, level ?? '');
 	const storedData = getFreshStateData(gaiaState.ecosystemsSensorsSkeleton, dataKey);
 	if (storedData !== null) {
 		return storedData;
@@ -261,7 +305,11 @@ export const syncEcosystemSensorsSkeleton = async function (ecosystemUID, level 
 	return data;
 };
 
-export const syncHealthLatestDataForMeasure = async function (ecosystemUID, measure, sensors) {
+export const syncHealthLatestDataForMeasure = async function (
+	ecosystemUID: string,
+	measure: string,
+	sensors: Array<{ uid: string }>
+): Promise<string | null> {
 	const dataKey = getKey(ecosystemUID, measure);
 	const storedData = gaiaState.healthData[dataKey];
 	if (storedData !== undefined) {
@@ -273,17 +321,19 @@ export const syncHealthLatestDataForMeasure = async function (ecosystemUID, meas
 };
 
 // Weather-related actions
-export const syncWeatherForecast = async function (include = ['currently', 'hourly', 'daily']) {
-	let exclude = ['currently', 'hourly', 'daily'];
+export const syncWeatherForecast = async function (
+	include: Array<WeatherSection> = ['currently', 'hourly', 'daily']
+): Promise<void> {
+	let exclude: Array<WeatherSection> = ['currently', 'hourly', 'daily'];
 
 	// TODO: check for data recency
 	if (include.includes('currently') && isEmpty(servicesState.weatherCurrently)) {
 		exclude = exclude.filter((element) => element !== 'currently');
 	}
-	if (include.includes('hourly') && !servicesState.weatherHourly.length > 0) {
+	if (include.includes('hourly') && servicesState.weatherHourly.length === 0) {
 		exclude = exclude.filter((element) => element !== 'hourly');
 	}
-	if (include.includes('daily') && !servicesState.weatherDaily.length > 0) {
+	if (include.includes('daily') && servicesState.weatherDaily.length === 0) {
 		exclude = exclude.filter((element) => element !== 'daily');
 	}
 
@@ -304,7 +354,9 @@ export const syncWeatherForecast = async function (include = ['currently', 'hour
 };
 
 // Server-related actions
-export const syncServerCurrentData = async function (serverUID) {
+export const syncServerCurrentData = async function (
+	serverUID: string
+): Promise<ServerData | Empty> {
 	const dataKey = getKey(serverUID);
 	const storedData = getFreshStateData(infraState.serversCurrentData, dataKey);
 	if (storedData !== null) {
@@ -315,7 +367,9 @@ export const syncServerCurrentData = async function (serverUID) {
 	return data;
 };
 
-export const syncServerHistoricData = async function (serverUID) {
+export const syncServerHistoricData = async function (
+	serverUID: string
+): Promise<Array<ServerData>> {
 	const dataKey = getKey(serverUID);
 	const storedData = getFreshStateData(infraState.serversHistoricData, dataKey);
 	if (storedData !== null) {
@@ -326,7 +380,7 @@ export const syncServerHistoricData = async function (serverUID) {
 	return data;
 };
 
-export const updateService = async function (serviceName, status) {
+export const updateService = async function (serviceName: string, status: boolean): Promise<void> {
 	return axios(`${API_URL}/app/services/u/${serviceName}`, {
 		method: 'put',
 		withCredentials: true,
@@ -341,8 +395,12 @@ export const updateService = async function (serviceName, status) {
 };
 
 // Requests-related actions
-export const crudRequest = function (relRoute, action, payload = undefined) {
-	let method;
+export const crudRequest = function (
+	relRoute: string,
+	action: CrudAction | 'get',
+	payload: unknown = undefined
+): Promise<void> {
+	let method: AxiosRequestConfig['method'];
 	if (action === 'create') {
 		method = 'post';
 	} else if (action === 'update') {
@@ -355,7 +413,7 @@ export const crudRequest = function (relRoute, action, payload = undefined) {
 		throw Error;
 	}
 
-	const options = {
+	const options: AxiosRequestConfig = {
 		method: method,
 		withCredentials: true
 	};
@@ -372,7 +430,12 @@ export const crudRequest = function (relRoute, action, payload = undefined) {
 		});
 };
 
-export const updateActuatorMode = function (ecosystemUID, actuatorGroup, mode, countdown = null) {
+export const updateActuatorMode = function (
+	ecosystemUID: string,
+	actuatorGroup: string,
+	mode: ActuatorTurnTo,
+	countdown: number | null = null
+): Promise<void> {
 	const group = encodeURIComponent(actuatorGroup);
 	return axios(`${API_URL}/gaia/ecosystem/u/${ecosystemUID}/turn_actuator/u/${group}`, {
 		method: 'put',

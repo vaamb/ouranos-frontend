@@ -1,4 +1,4 @@
-import type {
+﻿import type {
 	ActuatorMode,
 	ConnectionStatus,
 	EventLevel,
@@ -7,6 +7,9 @@ import type {
 	HardwareType,
 	ServiceType
 } from '$lib/utils/consts.ts';
+
+// An empty record for when `fetch*` functions fail their request
+export type Empty = Record<string, never>;
 
 // App state
 export interface UserInfo {

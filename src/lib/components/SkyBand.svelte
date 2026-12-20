@@ -1,7 +1,7 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 
-	import { formatTimeShort, isEmpty } from '$lib/utils/functions.js';
+	import { formatTimeShort, isEmpty } from '$lib/utils/functions.ts';
 
 	// `sunTimes` is a single day's entry from `fetchSuntimes()` (usually
 	// `suntimes[0]`), whose fields are already `Date` objects. `location` is the

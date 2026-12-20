@@ -11,11 +11,11 @@
 	import TextEditor from '$lib/components/TextEditor.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { fetchWikiPictures } from '$lib/queries.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { fetchWikiPictures } from '$lib/queries.ts';
 	import { appState } from '$lib/store.svelte.ts';
-	import { permissions, STATIC_URL } from '$lib/utils/consts.js';
-	import { capitalize, splitTags } from '$lib/utils/functions.js';
+	import { permissions, STATIC_URL } from '$lib/utils/consts.ts';
+	import { capitalize, splitTags } from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

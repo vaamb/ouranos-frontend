@@ -2,8 +2,8 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { gaiaState } from '$lib/store.svelte.js';
-	import { formatDateTime } from '$lib/utils/functions.js';
+	import { gaiaState } from '$lib/store.svelte.ts';
+	import { formatDateTime } from '$lib/utils/functions.ts';
 
 	let fullEngines = $derived.by(() => {
 		return Object.values(gaiaState.engines).map((engine) => ({

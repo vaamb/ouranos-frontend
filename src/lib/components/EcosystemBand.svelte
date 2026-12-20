@@ -1,7 +1,7 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 
-	import { isEmpty, strHoursToDate } from '$lib/utils/functions.js';
+	import { isEmpty, strHoursToDate } from '$lib/utils/functions.ts';
 
 	// `nycthemeralCycle` is a single ecosystem's `EcosystemNycthemeralCycle`
 	// (span/lighting modes, day/night boundaries and the lighting windows). This is

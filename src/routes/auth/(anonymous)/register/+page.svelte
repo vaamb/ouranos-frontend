@@ -9,9 +9,9 @@
 	import TokenGate from '$lib/components/TokenGate.svelte';
 
 	import { appState } from '$lib/store.svelte.ts';
-	import { API_URL } from '$lib/utils/consts.js';
-	import { createFlashMessage, createUser } from '$lib/utils/factories.js';
-	import { isEmailValid, isPasswordValid, isUsernameValid } from '$lib/utils/functions.js';
+	import { API_URL } from '$lib/utils/consts.ts';
+	import { createFlashMessage, createUser } from '$lib/utils/factories.ts';
+	import { isEmailValid, isPasswordValid, isUsernameValid } from '$lib/utils/functions.ts';
 
 	let serverError = $state(null);
 

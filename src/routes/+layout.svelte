@@ -4,18 +4,18 @@
 	import MaintenanceScreen from '$lib/components/screens/Maintenance.svelte';
 	import UnreachableScreen from '$lib/components/screens/Unreachable.svelte';
 
-	import { extendSessionCookie } from '$lib/actions.svelte.js';
+	import { extendSessionCookie } from '$lib/actions.svelte.ts';
 	import {
 		connectSocketio,
 		disconnectSocketio,
 		startUserHeartbeat,
 		stopUserHeartbeat
-	} from '$lib/socketio.svelte.js';
+	} from '$lib/socketio.svelte.ts';
 	import { appState } from '$lib/store.svelte.ts';
 	import { useTheme } from '$lib/theme.svelte.ts';
-	import { APP_MODE, REST_CONTRACT, SERVER_STATUS } from '$lib/utils/consts.js';
-	import { createUser } from '$lib/utils/factories.js';
-	import { isContractCompatible } from '$lib/utils/functions.js';
+	import { APP_MODE, REST_CONTRACT, SERVER_STATUS } from '$lib/utils/consts.ts';
+	import { createUser } from '$lib/utils/factories.ts';
+	import { isContractCompatible } from '$lib/utils/functions.ts';
 
 	let { data, children } = $props();
 	// Read once, on purpose: these describe the app the page was served for, and

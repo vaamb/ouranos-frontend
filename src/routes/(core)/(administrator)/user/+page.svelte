@@ -1,7 +1,7 @@
 <script>
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { fetchUsers } from '$lib/queries.js';
-	import { capitalize, formatDateTime, isEmailValid } from '$lib/utils/functions.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { fetchUsers } from '$lib/queries.ts';
+	import { capitalize, formatDateTime, isEmailValid } from '$lib/utils/functions.ts';
 
 	import Form from '$lib/components/Form.svelte';
 	import Modal from '$lib/components/Modal.svelte';

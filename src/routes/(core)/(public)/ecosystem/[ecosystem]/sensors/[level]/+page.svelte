@@ -12,10 +12,10 @@
 		syncSensorCurrentData,
 		syncSensorHistoricData,
 		syncEcosystemSensorsSkeleton
-	} from '$lib/actions.svelte.js';
+	} from '$lib/actions.svelte.ts';
 	import { gaiaState, getKey } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
-	import { capitalize, formatTimeShort } from '$lib/utils/functions.js';
+	import { capitalize, formatTimeShort } from '$lib/utils/functions.ts';
 	import { graphs } from '$lib/utils/styling.js';
 
 	let { data } = $props();

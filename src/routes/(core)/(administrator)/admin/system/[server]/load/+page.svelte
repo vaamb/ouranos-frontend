@@ -8,7 +8,7 @@
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
 	import { useHeaderItems } from '$lib/components/header/header.svelte.ts';
-	import { syncServerCurrentData, syncServerHistoricData } from '$lib/actions.svelte.js';
+	import { syncServerCurrentData, syncServerHistoricData } from '$lib/actions.svelte.ts';
 	import { getKey, infraState } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
 	import {
@@ -16,7 +16,7 @@
 		computeServerUptime,
 		formatTimeShort,
 		isEmpty
-	} from '$lib/utils/functions.js';
+	} from '$lib/utils/functions.ts';
 	import { graphs } from '$lib/utils/styling.js';
 
 	let serverUID = $derived(page.params.server);

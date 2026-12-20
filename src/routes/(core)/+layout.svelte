@@ -9,7 +9,7 @@
 	import { generateNavigation } from '$lib/components/nav/functions.js';
 	import Toasts from '$lib/components/Toasts.svelte';
 
-	import { CONNECTION_STATUS, CONNECTION_TIMEOUT } from '$lib/utils/consts.js';
+	import { CONNECTION_STATUS, CONNECTION_TIMEOUT } from '$lib/utils/consts.ts';
 
 	import { appState, gaiaState, infraState, servicesState } from '$lib/store.svelte.ts';
 

@@ -3,8 +3,8 @@
 
 	import type { FormRow } from '$lib/types.ts';
 
-	import { isEmpty, isObject } from '$lib/utils/functions.js';
-	import { MISSING } from '$lib/utils/consts.js';
+	import { isEmpty, isObject } from '$lib/utils/functions.ts';
+	import { MISSING } from '$lib/utils/consts.ts';
 
 	let {
 		data,

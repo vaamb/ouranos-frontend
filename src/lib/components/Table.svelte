@@ -4,9 +4,9 @@
 
 	import type { CrudAction, TableColumn, TableCrudPayload, TableRow } from '$lib/types.ts';
 
-	import { permissions } from '$lib/utils/consts.js';
-	import { getLevelColor, getStatusClass } from '$lib/utils/functions.js';
-	import { appState } from '$lib/store.svelte.js';
+	import { permissions } from '$lib/utils/consts.ts';
+	import { getLevelColor, getStatusClass } from '$lib/utils/functions.ts';
+	import { appState } from '$lib/store.svelte.ts';
 
 	interface Props {
 		tableID: string;

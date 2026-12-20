@@ -1,6 +1,6 @@
-import { fetchCurrentUserData, fetchServerContractsVersion, fetchServerInfo } from '$lib/queries.js';
-import { getAppMode } from '$lib/utils/consts.js';
-import { createUser } from '$lib/utils/factories.js';
+import { fetchCurrentUserData, fetchServerContractsVersion, fetchServerInfo } from '$lib/queries.ts';
+import { getAppMode } from '$lib/utils/consts.ts';
+import { createUser } from '$lib/utils/factories.ts';
 
 export async function load({ cookies, request }) {
 	const rv = {

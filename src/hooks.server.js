@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import { client } from '$lib/queries.js';
+import { client } from '$lib/queries.ts';
 
 const requestContext = new AsyncLocalStorage();
 

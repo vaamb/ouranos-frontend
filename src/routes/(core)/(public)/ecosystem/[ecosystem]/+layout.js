@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import { slugify } from '$lib/utils/functions.js';
+import { slugify } from '$lib/utils/functions.ts';
 
 export async function load({ params, parent }) {
 	const data = await parent();

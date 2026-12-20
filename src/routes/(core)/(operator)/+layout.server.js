@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 
-import { permissions } from '$lib/utils/consts.js';
-import { createUser } from '$lib/utils/factories.js';
+import { permissions } from '$lib/utils/consts.ts';
+import { createUser } from '$lib/utils/factories.ts';
 
 export async function load({ parent }) {
 	const data = await parent();

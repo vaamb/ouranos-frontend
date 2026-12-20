@@ -9,7 +9,7 @@
 	import WeatherIcon from '$lib/components/WeatherIcon.svelte';
 
 	import { appState, gaiaState, getKey, infraState, servicesState } from '$lib/store.svelte.ts';
-	import { permissions } from '$lib/utils/consts.js';
+	import { permissions } from '$lib/utils/consts.ts';
 	import { useHeaderItems } from '$lib/components/header/header.svelte.ts';
 	import {
 		capitalize,
@@ -19,7 +19,7 @@
 		getLevelColor,
 		isEmpty,
 		serviceEnabled
-	} from '$lib/utils/functions.js';
+	} from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

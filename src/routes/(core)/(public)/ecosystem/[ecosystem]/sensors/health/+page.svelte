@@ -12,11 +12,11 @@
 		probePath,
 		syncEcosystemSensorsSkeleton,
 		syncSensorHistoricData
-	} from '$lib/actions.svelte.js';
+	} from '$lib/actions.svelte.ts';
 	import { gaiaState, getKey } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
-	import { STATIC_URL } from '$lib/utils/consts.js';
-	import { formatDate } from '$lib/utils/functions.js';
+	import { STATIC_URL } from '$lib/utils/consts.ts';
+	import { formatDate } from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 

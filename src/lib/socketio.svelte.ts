@@ -13,7 +13,7 @@ import type {
 	WeatherDay,
 	WeatherHour
 } from '$lib/types.ts';
-import { APP_MODE, BACKEND_URL, getAppMode, SOCKETIO_CONTRACT } from '$lib/utils/consts.js';
+import { APP_MODE, BACKEND_URL, getAppMode, SOCKETIO_CONTRACT } from '$lib/utils/consts.ts';
 import {
 	appState,
 	gaiaState,
@@ -21,7 +21,7 @@ import {
 	getKey,
 	infraState,
 	servicesState
-} from '$lib/store.svelte.js';
+} from '$lib/store.svelte.ts';
 
 // Socket.IO manager, connection and disconnection
 const manager = new Manager(BACKEND_URL, {

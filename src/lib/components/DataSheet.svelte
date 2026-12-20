@@ -2,8 +2,8 @@
 	import Fa from 'svelte-fa';
 	import { faPenToSquare } from '@fortawesome/free-solid-svg-icons';
 
-	import { permissions } from '$lib/utils/consts.js';
-	import { appState } from '$lib/store.svelte.js';
+	import { permissions } from '$lib/utils/consts.ts';
+	import { appState } from '$lib/store.svelte.ts';
 
 	// A record-holding component, not a register.
 	// (compared to `Table` that lists many rows that share a shape, `DataSheet` rows can be unrelated to

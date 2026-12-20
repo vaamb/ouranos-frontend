@@ -7,7 +7,7 @@
 	import EcosystemBand from '$lib/components/EcosystemBand.svelte';
 
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
-	import { permissions } from '$lib/utils/consts.js';
+	import { permissions } from '$lib/utils/consts.ts';
 	import {
 		capitalize,
 		computeEcosystemStatusClass,
@@ -18,8 +18,8 @@
 		slugify,
 		sortActuatorGroups,
 		strHoursToDate
-	} from '$lib/utils/functions.js';
-	import { syncSensorCurrentData } from '$lib/actions.svelte.js';
+	} from '$lib/utils/functions.ts';
+	import { syncSensorCurrentData } from '$lib/actions.svelte.ts';
 
 	// A single ecosystem's home-page card. Reads everything else it needs from the
 	// stores by `uid`; `now` (the page's shared clock) drives day/night + picture

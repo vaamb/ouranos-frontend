@@ -3,11 +3,11 @@
 	import SlideButton from '$lib/components/SlideButton.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { updateService } from '$lib/actions.svelte.js';
-	import { fetchServices } from '$lib/queries.js';
-	import { appState, servicesState } from '$lib/store.svelte.js';
-	import { permissions } from '$lib/utils/consts.js';
-	import { capitalize } from '$lib/utils/functions.js';
+	import { updateService } from '$lib/actions.svelte.ts';
+	import { fetchServices } from '$lib/queries.ts';
+	import { appState, servicesState } from '$lib/store.svelte.ts';
+	import { permissions } from '$lib/utils/consts.ts';
+	import { capitalize } from '$lib/utils/functions.ts';
 
 	let updatedServices = $state([...servicesState.services]);
 

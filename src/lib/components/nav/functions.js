@@ -1,4 +1,4 @@
-import { permissions } from '$lib/utils/consts.js';
+import { permissions } from '$lib/utils/consts.ts';
 import {
 	capitalize,
 	computeEcosystemStatusClass,
@@ -6,7 +6,7 @@ import {
 	isConnected,
 	serviceEnabled,
 	slugify
-} from '$lib/utils/functions.js';
+} from '$lib/utils/functions.ts';
 
 /**
  * Ouranos has two kind of pages, and `NavLine` renders both:

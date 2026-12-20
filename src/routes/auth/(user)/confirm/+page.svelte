@@ -6,7 +6,7 @@
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 	import TokenGate from '$lib/components/TokenGate.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
 
 	const confirmAccount = function (token) {
 		crudRequest(`auth/confirm_account?token=${token}`, 'create').then(() => {

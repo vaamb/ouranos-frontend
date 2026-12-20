@@ -5,10 +5,10 @@
 	import Table from '$lib/components/Table.svelte';
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
-	import { crudRequest } from '$lib/actions.svelte.js';
-	import { fetchWikiTopics } from '$lib/queries.js';
+	import { crudRequest } from '$lib/actions.svelte.ts';
+	import { fetchWikiTopics } from '$lib/queries.ts';
 	import { servicesState } from '$lib/store.svelte.ts';
-	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.js';
+	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.ts';
 
 	const refreshTopics = function () {
 		fetchWikiTopics().then((data) => {

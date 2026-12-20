@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-import { fetchWikiArticles } from '$lib/queries.js';
+import { fetchWikiArticles } from '$lib/queries.ts';
 
 export async function load({ params, parent }) {
 	const data = await parent();

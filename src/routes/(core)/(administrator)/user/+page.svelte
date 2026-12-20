@@ -25,24 +25,24 @@
 		columns={[
 			{ label: 'Username', key: 'username' },
 			{ label: 'Email', key: 'email' },
-			{ label: 'Role', key: 'role_name', serializer: capitalize },
+			{ label: 'Role', key: 'role_name', formatter: capitalize },
 			{ label: 'Firstname', key: 'firstname' },
 			{ label: 'Lastname', key: 'lastname' },
 			{
 				label: 'Creation',
 				key: 'created_at',
-				serializer: (value) => formatDateTime(new Date(value))
+				formatter: (value) => formatDateTime(new Date(value))
 			},
 			{
 				label: 'Confirmation',
 				key: 'confirmed_at',
-				serializer: (value) => (value ? formatDateTime(new Date(value)) : '')
+				formatter: (value) => (value ? formatDateTime(new Date(value)) : '')
 			},
 			{
 				label: 'Link',
 				key: 'username',
 				isLink: true,
-				serializer: (value) => `/user/u/${value}/profile`
+				formatter: (value) => `/user/u/${value}/profile`
 			}
 		]}
 		data={users}

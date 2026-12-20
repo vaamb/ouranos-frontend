@@ -1,29 +1,37 @@
-<script>
+<script lang="ts">
 	import Fa from 'svelte-fa';
 	import { faPenToSquare, faPlus, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+
+	import type { CrudAction, TableColumn, TableCrudPayload, TableRow } from '$lib/types.ts';
 
 	import { permissions } from '$lib/utils/consts.js';
 	import { getLevelColor, getStatusClass } from '$lib/utils/functions.js';
 	import { appState } from '$lib/store.svelte.js';
 
+	interface Props {
+		tableID: string;
+		columns?: Array<TableColumn>;
+		data?: Array<TableRow>;
+		editable?: boolean;
+		crudOptions?: Array<CrudAction>;
+		createLabel?: string;
+		emptyText?: string;
+		oncrud?: (payload: TableCrudPayload) => void;
+	}
+
 	let {
 		tableID,
 		columns = [],
-		// [{
-		//   label: "My column", key: "data_key", isStatus: false, isLevel: false, isLink: false,
-		//   statusLabels: ['On', 'Off'] (for isStatus only)
-		//   serializer: undefined | function(value)
-		// }]
-		data = [], // [{data_key: data1}, {data_key: data2}]
+		data = [],
 		editable = false,
 		crudOptions = ['create', 'update', 'delete'],
 		createLabel = 'Add an entry',
 		emptyText = 'Nothing here yet.',
-		oncrud = (payload) => {}
-	} = $props();
+		oncrud = () => {}
+	}: Props = $props();
 
-	const emitEvent = function (action, rowIndex) {
-		const payload = {
+	const emitEvent = function (action: CrudAction, rowIndex: number | undefined = undefined) {
+		const payload: TableCrudPayload = {
 			action: action,
 			rowIndex: rowIndex
 		};
@@ -43,30 +51,33 @@
 		columns.find((column) => column['isStatus'] === true || column['isLevel'] === true)
 	);
 
-	const serialize = function (column, row) {
-		const serializer = column['serializer'] ? column['serializer'] : (value) => value;
-		return serializer(row[column['key']]);
+	const format = function (column: TableColumn, row: TableRow): unknown {
+		const formatter = column['formatter'] ? column['formatter'] : (value) => value;
+		return formatter(row[column['key']]);
 	};
 
-	const isBlank = function (value) {
+	const isBlank = function (value: unknown): boolean {
 		return value === null || value === undefined || value === '';
 	};
 
-	const stateTone = function (column, row) {
+	// An `isLevel` column holds a level name, an `isStatus` one a boolean
+	const stateTone = function (column: TableColumn, row: TableRow): string {
 		if (column['isLevel'] === true) {
-			return getLevelColor(row[column['key']]);
+			return getLevelColor(row[column['key']] as string);
 		}
-		return getStatusClass(row[column['key']]) === 'on' ? '--good-green' : '--critical-red';
+		return getStatusClass(row[column['key']] as boolean) === 'on'
+			? '--good-green'
+			: '--critical-red';
 	};
 
-	const statusLabel = function (column, row) {
+	const statusLabel = function (column: TableColumn, row: TableRow): string {
 		const labels = column['statusLabels'] ? column['statusLabels'] : ['On', 'Off'];
-		return getStatusClass(row[column['key']]) === 'on' ? labels[0] : labels[1];
+		return getStatusClass(row[column['key']] as boolean) === 'on' ? labels[0] : labels[1];
 	};
 
 	// Names the row for the action buttons' accessible labels.
-	const rowName = function (row) {
-		return columns.length > 0 ? String(serialize(columns[0], row) ?? '') : '';
+	const rowName = function (row: TableRow): string {
+		return columns.length > 0 ? String(format(columns[0], row) ?? '') : '';
 	};
 
 	// svelte-ignore state_referenced_locally
@@ -75,7 +86,7 @@
 		 * Check if columns and data keys match
 		 */
 		for (const column of columns) {
-			if (!Object.prototype.hasOwnProperty.call(data[0], column.key)) {
+			if (!Object.prototype.hasOwnProperty.call(data[0], column['key'])) {
 				console.warn("SimpleTable '" + tableID + "': Columns and data keys do not match");
 				break;
 			}
@@ -88,7 +99,7 @@
 		<table class="tbl">
 			<thead>
 				<tr>
-					{#each columns as column (column['label'])}
+					{#each columns as column (column['key'])}
 						<th>{column.label}</th>
 					{/each}
 					{#if showRowActions}
@@ -100,8 +111,8 @@
 				{#each data as row, rowIndex}
 					{@const rail = stateColumn ? stateTone(stateColumn, row) : null}
 					<tr style={rail ? `--rail: var(${rail})` : null}>
-						{#each columns as column (`row-${rowIndex}-${column['label']}`)}
-							{@const value = serialize(column, row)}
+						{#each columns as column (`row-${rowIndex}-${column['key']}`)}
+							{@const value = format(column, row)}
 							<td data-label={column.label}>
 								{#if column['isStatus'] === true}
 									{@const tone = stateTone(column, row)}
@@ -114,7 +125,7 @@
 										<span class="dot"></span>{value}
 									</span>
 								{:else if column['isLink'] === true}
-									<a class="lnk" href={value}>Open →</a>
+									<a class="lnk" href={value as string}>Open →</a>
 								{:else if isBlank(value)}
 									<span class="none">—</span>
 								{:else}

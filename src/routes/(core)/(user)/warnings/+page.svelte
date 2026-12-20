@@ -30,11 +30,11 @@
 	<Table
 		tableID="warnings"
 		columns={[
-			{ label: 'Level', key: 'level', isLevel: true, serializer: (value) => capitalize(value) },
+			{ label: 'Level', key: 'level', isLevel: true, formatter: (value) => capitalize(value) },
 			{ label: 'Ecosystem', key: 'created_by' },
 			{ label: 'Title', key: 'title' },
 			{ label: 'Description', key: 'description' },
-			{ label: 'Created on', key: 'created_on', serializer: formatDateTime }
+			{ label: 'Created on', key: 'created_on', formatter: formatDateTime }
 		]}
 		data={gaiaState.warnings}
 		editable={true}

@@ -270,20 +270,20 @@
 	<Table
 		tableID="environmentParametersTable"
 		columns={[
-			{ label: 'Parameter', key: 'parameter', serializer: capitalize },
-			{ label: 'Day', key: 'day', serializer: (value) => value.toFixed(1) },
-			{ label: 'Night', key: 'night', serializer: (value) => value.toFixed(1) },
-			{ label: 'Hysteresis', key: 'hysteresis', serializer: (value) => value.toFixed(1) },
-			{ label: 'Alarm', key: 'alarm', serializer: valueOrNone },
+			{ label: 'Parameter', key: 'parameter', formatter: capitalize },
+			{ label: 'Day', key: 'day', formatter: (value) => value.toFixed(1) },
+			{ label: 'Night', key: 'night', formatter: (value) => value.toFixed(1) },
+			{ label: 'Hysteresis', key: 'hysteresis', formatter: (value) => value.toFixed(1) },
+			{ label: 'Alarm', key: 'alarm', formatter: valueOrNone },
 			{
 				label: 'Actuator group ↗',
 				key: 'linked_actuator_group_increase',
-				serializer: capitalizeOrNone
+				formatter: capitalizeOrNone
 			},
 			{
 				label: 'Actuator group ↘',
 				key: 'linked_actuator_group_decrease',
-				serializer: capitalizeOrNone
+				formatter: capitalizeOrNone
 			}
 		]}
 		data={environmentParameters}
@@ -461,11 +461,11 @@
 	<Table
 		tableID="weatherEventsTable"
 		columns={[
-			{ label: 'Parameter', key: 'parameter', serializer: capitalize },
+			{ label: 'Parameter', key: 'parameter', formatter: capitalize },
 			{ label: 'Pattern', key: 'pattern' },
-			{ label: 'Duration', key: 'duration', serializer: (value) => value.toFixed(1) },
-			{ label: 'Level', key: 'level', serializer: (value) => value.toFixed(1) },
-			{ label: 'Actuator group', key: 'linked_actuator_group', serializer: capitalizeOrNone }
+			{ label: 'Duration', key: 'duration', formatter: (value) => value.toFixed(1) },
+			{ label: 'Level', key: 'level', formatter: (value) => value.toFixed(1) },
+			{ label: 'Actuator group', key: 'linked_actuator_group', formatter: capitalizeOrNone }
 		]}
 		data={weatherEvents}
 		editable={true}
@@ -594,15 +594,15 @@
 		columns={[
 			{ label: 'Name', key: 'name' },
 			{ label: 'UID', key: 'uid' },
-			{ label: 'Level', key: 'level', serializer: capitalize },
-			{ label: 'Type', key: 'type', serializer: capitalize },
-			{ label: 'Groups', key: 'groups', serializer: joinTags },
+			{ label: 'Level', key: 'level', formatter: capitalize },
+			{ label: 'Type', key: 'type', formatter: capitalize },
+			{ label: 'Groups', key: 'groups', formatter: joinTags },
 			{ label: 'Model', key: 'model' },
 			{ label: 'Address', key: 'address' },
 			{
 				label: 'Last log entry',
 				key: 'last_log',
-				serializer: (value) => {
+				formatter: (value) => {
 					if (!value) return '';
 					const date = new Date(value);
 					return formatDateTime(date);

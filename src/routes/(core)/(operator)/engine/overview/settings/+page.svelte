@@ -35,8 +35,8 @@
 			isStatus: true,
 			statusLabels: ['Connected', 'Disconnected']
 		},
-		{ label: 'Last Seen', key: 'last_seen', serializer: formatDateTime },
-		{ label: 'Link', key: 'uid', isLink: true, serializer: (value) => `/engine/${value}/settings` }
+		{ label: 'Last Seen', key: 'last_seen', formatter: formatDateTime },
+		{ label: 'Link', key: 'uid', isLink: true, formatter: (value) => `/engine/${value}/settings` }
 	]}
 	data={fullEngines}
 />

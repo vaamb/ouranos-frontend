@@ -88,12 +88,12 @@
 		{ label: 'Name', key: 'name' },
 		{ label: 'UID', key: 'uid' },
 		{ label: 'Status', key: 'status', isStatus: true, statusLabels: ['Running', 'Stopped'] },
-		{ label: 'Last Seen', key: 'last_seen', serializer: formatDateTime },
+		{ label: 'Last Seen', key: 'last_seen', formatter: formatDateTime },
 		{
 			label: 'Link',
 			key: 'name',
 			isLink: true,
-			serializer: (value) => `/ecosystem/${slugify(value)}/settings`
+			formatter: (value) => `/ecosystem/${slugify(value)}/settings`
 		}
 	]}
 	data={engineEcosystems}

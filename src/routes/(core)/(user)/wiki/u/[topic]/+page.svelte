@@ -36,14 +36,14 @@
 <Table
 	tableID="wikiArticlesTable"
 	columns={[
-		{ label: 'Name', key: 'name', serializer: capitalize },
-		{ label: 'Description', key: 'description', serializer: capitalize },
-		{ label: 'Tags', key: 'tags', serializer: joinTags },
+		{ label: 'Name', key: 'name', formatter: capitalize },
+		{ label: 'Description', key: 'description', formatter: capitalize },
+		{ label: 'Tags', key: 'tags', formatter: joinTags },
 		{
 			label: 'Link',
 			key: 'slug',
 			isLink: true,
-			serializer: (value) => `/wiki/u/${topic['slug']}/u/${value}`
+			formatter: (value) => `/wiki/u/${topic['slug']}/u/${value}`
 		}
 	]}
 	data={articles}

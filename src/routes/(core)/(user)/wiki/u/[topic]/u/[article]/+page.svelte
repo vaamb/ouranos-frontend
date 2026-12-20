@@ -156,12 +156,12 @@
 			columns={[
 				{ label: 'Name', key: 'name' },
 				{ label: 'Description', key: 'description' },
-				{ label: 'Code', key: 'slug', serializer: (value) => `!picture:${value}!` },
+				{ label: 'Code', key: 'slug', formatter: (value) => `!picture:${value}!` },
 				{
 					label: 'Link',
 					key: 'path',
 					isLink: true,
-					serializer: (value) => `${STATIC_URL}/${value}`
+					formatter: (value) => `${STATIC_URL}/${value}`
 				}
 			]}
 			data={pictures ? pictures : []}

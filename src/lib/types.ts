@@ -94,6 +94,29 @@ export interface FormRow {
 	[inputAttribute: string]: unknown; // All remaining input parameters
 }
 
+// One column of a `Table`
+export interface TableColumn {
+	label: string;
+	key: string;
+	formatter?: (value: any) => unknown; // Model/payload value -> displayed value. Display only so may be lossy, unlike a `Form` serializer
+	isStatus?: boolean; // Rendered as an on/off pill, drives the row's rail
+	statusLabels?: [string, string]; // If `isStatus` is `true` only, ['On', 'Off'] by default
+	isLevel?: boolean; // Rendered as a severity pill, drives the row's rail
+	isLink?: boolean; // A URL, rendered as an "Open →" link
+}
+
+// One row of a `Table`, keyed by `TableColumn['key']`. `any`, not `unknown`: an interface
+// (`Warning`, `Hardware`...) has no index signature, so only `any` accepts it as a row
+export type TableRow = Record<string, any>;
+
+export type CrudAction = 'create' | 'update' | 'delete';
+
+// What `Table` passes to `oncrud`. `rowIndex` is undefined for 'create'
+export interface TableCrudPayload {
+	action: CrudAction;
+	rowIndex: number | undefined;
+}
+
 // Gaia state
 export interface Ecosystem {
 	uid: string;

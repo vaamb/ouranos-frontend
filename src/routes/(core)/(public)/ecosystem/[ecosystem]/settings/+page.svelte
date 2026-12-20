@@ -174,9 +174,9 @@
 				label: 'Span target',
 				value: nycthemeralCycle['target'] ? capitalize(nycthemeralCycle['target']) : 'No target'
 			},
+			{ label: 'Lighting method', value: capitalize(nycthemeralCycle['lighting']) },
 			{ label: 'Day start', value: nycthemeralCycle['day'] },
 			{ label: 'Night start', value: nycthemeralCycle['night'] },
-			{ label: 'Lighting method', value: capitalize(nycthemeralCycle['lighting']) },
 			{ label: 'Lighting hours', value: computeLightingHours(nycthemeralCycle) }
 		]}
 		actionLabel="Edit nycthemeral cycle"

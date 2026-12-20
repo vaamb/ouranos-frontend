@@ -403,7 +403,7 @@
 						required: false,
 						serializer: valueOrEmpty,
 						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group',
+						hint: 'Empty: no actuator group; <DEFAULT>: default group',
 						value: environmentParameter['linked_actuator_group_increase']
 					},
 					{
@@ -412,7 +412,7 @@
 						required: false,
 						serializer: valueOrEmpty,
 						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group',
+						hint: 'Empty: no actuator group; <DEFAULT>: default group',
 						value: environmentParameter['linked_actuator_group_decrease']
 					}
 				]}
@@ -546,7 +546,7 @@
 						required: false,
 						serializer: valueOrEmpty,
 						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group',
+						hint: 'Empty: no actuator group; <DEFAULT>: default group',
 						value: weatherEvent['linked_actuator_group']
 					}
 				]}

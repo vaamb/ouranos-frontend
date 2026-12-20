@@ -51,9 +51,6 @@ interface AuthOptions {
 	headers?: RawAxiosRequestHeaders;
 }
 
-// `fetchServers()` stamps each server with the time it was fetched
-type ServerInfo = Server & { last_seen: Date };
-
 export const client = axios.create({
 	baseURL: browser ? API_URL : LOCAL_API_URL
 });
@@ -506,7 +503,7 @@ export const fetchSuntimes = async function (): Promise<Array<SunTimes>> {
 // Server-related actions
 export const fetchServers = async function (
 	options: AuthOptions = {}
-): Promise<Record<string, ServerInfo>> {
+): Promise<Record<string, Server>> {
 	assertAuthInfo(options);
 	return client
 		.get(`/system`, {
@@ -520,7 +517,7 @@ export const fetchServers = async function (
 				server['last_seen'] = new Date(); //TODO: find another way ?
 			});
 			return servers.reduce(
-				(a: Record<string, ServerInfo>, v: ServerInfo) => ({
+				(a: Record<string, Server>, v: Server) => ({
 					...a,
 					[v['uid']]: v
 				}),

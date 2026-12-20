@@ -308,6 +308,7 @@ export interface Server {
 	uid: string;
 	hostname: string;
 	start_time: Date;
+	last_seen: Date;
 	RAM_total: number;
 	DISK_total: number;
 }
@@ -405,4 +406,49 @@ export interface WikiPictureInfo {
 	tags: Array<string>;
 	tags_slug: Array<string>;
 	path: string;
+}
+
+// Socket.IO payloads, as sent by the server. Dates arrive as ISO strings
+export interface RoomAckPayload {
+	result: 'success' | 'failure';
+	room: string;
+	reason?: string; // Only on failure
+}
+
+export interface EcosystemsHeartbeatPayload {
+	engine_uid: string;
+	ecosystems: Array<{ uid: string; status: boolean }>;
+}
+
+export interface ServerDataPayload extends Omit<ServerData, 'timestamp'> {
+	uid: string;
+	timestamp: string;
+}
+
+export interface ActuatorStatePayload extends EcosystemActuatorState {
+	ecosystem_uid: string;
+}
+
+export interface SensorDataPayload {
+	ecosystem_uid: string;
+	sensor_uid: string;
+	measure: string;
+	timestamp: string;
+	value: number;
+}
+
+export interface NycthemeralInfoPayload {
+	uid: string;
+	data: Omit<EcosystemNycthemeralCycle, 'uid' | 'name' | 'span' | 'lighting'> & {
+		span: number; // gv.NycthemeralSpanMethod, 0: fixed, 2: mimic
+		lighting: number; // gv.LightingMethod, 0: fixed, 1: elongate
+	};
+}
+
+// Lacks the `actuators` and `recent_picture` the REST management has
+export interface ManagementPayload {
+	uid: string;
+	data: Omit<EcosystemManagement, 'uid' | 'name' | 'actuators' | 'recent_picture'> & {
+		switches: boolean;
+	};
 }

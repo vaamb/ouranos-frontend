@@ -465,7 +465,7 @@
 			{ label: 'Pattern', key: 'pattern' },
 			{ label: 'Duration', key: 'duration', serializer: (value) => value.toFixed(1) },
 			{ label: 'Level', key: 'level', serializer: (value) => value.toFixed(1) },
-			{ label: 'Linked actuator', key: 'linked_actuator', serializer: valueOrNone }
+			{ label: 'Actuator group', key: 'linked_actuator_group', serializer: capitalizeOrNone }
 		]}
 		data={weatherEvents}
 		editable={true}
@@ -488,11 +488,11 @@
 					{ label: 'Duration', key: 'duration', type: 'number', step: '0.1' },
 					{ label: 'Level', key: 'level', type: 'number', min: '0', max: '100', step: '0.1' },
 					{
-						label: 'Linked actuator',
-						key: 'linked_actuator',
-						type: 'text',
+						label: 'Actuator group',
+						key: 'linked_actuator_group',
+						deserializer: noneOrValue,
 						required: false,
-						serializer: valueOrNone
+						hint: 'Empty: default actuator group'
 					}
 				]}
 				onconfirm={(payload) => {
@@ -541,12 +541,13 @@
 						value: weatherEvent['level']
 					},
 					{
-						label: 'Linked actuator',
-						key: 'linked_actuator',
-						type: 'text',
+						label: 'Actuator group',
+						key: 'linked_actuator_group',
 						required: false,
-						serializer: valueOrNone,
-						value: weatherEvent['linked_actuator']
+						serializer: valueOrEmpty,
+						deserializer: noneOrValue,
+						hint: 'Empty: no actuator group',
+						value: weatherEvent['linked_actuator_group']
 					}
 				]}
 				onconfirm={(payload) => {

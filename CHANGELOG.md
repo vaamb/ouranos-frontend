@@ -6,6 +6,49 @@
 
 ---
 
+## Unreleased
+
+### Added
+- Hardware groups are shown and editable on the ecosystem settings page, and so are the
+  actuator groups linked to climate parameters and weather events. An empty group field
+  means the default group on creation and no actuator on update, where `<DEFAULT>` resets
+  the default one (#395)
+- A footer with links to the about page and the GitHub repository (#382)
+- A copyright notice and a licence (LGPL-3.0-only) (#385)
+
+### Changed
+- **Actuators are identified by their group rather than their type**, on the actuators page,
+  the ecosystem cards, the switches and the actuator records. A group Ouranos doesn't know
+  gets its humanised name, and the known ones are listed first (#386)
+- The about page is reworked: what the project is, a "This install" sheet, a register of the
+  component repositories and the project's story (#383)
+- Shorter blurbs on the sensors, camera, sensors health and server load pages (#379)
+- "Global overview" sits at the same level as "Ecosystems overview" when only one ecosystem
+  card is shown (#384)
+- Sessions are extended through ouranos-core's `extend_session` route, which requires REST
+  contract 2 (#376, #377)
+- The install script declares `ouranos-frontend` in Ouranos' master `pyproject.toml`, now
+  the source of truth for the installed plugins (#378)
+
+### Fixed
+- Two warnings or calendar events with the same title no longer break their list on the home
+  page: items are keyed by their id rather than their title (#381)
+- ouranos-core logged every server-side request as coming from `127.0.0.1`. The inbound
+  `X-Forwarded-For` and `X-Forwarded-Proto` headers are now forwarded with the API requests
+  (#380)
+- Clearing an alarm, or an actuator group on update, now removes it instead of leaving it
+  unchanged (#395)
+
+### Development
+- TypeScript migration continued: `consts`, `factories`, `queries` and `functions` are now
+  TypeScript files, `.ts` files can be imported directly, and `Form` is partially typed
+  (#388, #389, #390, #391, #392, #393, #394)
+- `Form` only deserializes the fields that were edited, and leaves out any field whose value
+  deserializes to the new `MISSING` sentinel, which is the default for an empty field
+  (#387, #394)
+
+---
+
 ## 0.12.0 — 2026-08-13
 
 ### Added

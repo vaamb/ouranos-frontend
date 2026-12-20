@@ -25,6 +25,7 @@
 		permissions,
 		weatherParameters
 	} from '$lib/utils/consts.js';
+	import { formRows } from '$lib/utils/fields.ts';
 	import {
 		capitalize,
 		computeEcosystemStatusClass,
@@ -173,9 +174,9 @@
 				label: 'Span target',
 				value: nycthemeralCycle['target'] ? capitalize(nycthemeralCycle['target']) : 'No target'
 			},
+			{ label: 'Lighting method', value: capitalize(nycthemeralCycle['lighting']) },
 			{ label: 'Day start', value: nycthemeralCycle['day'] },
 			{ label: 'Night start', value: nycthemeralCycle['night'] },
-			{ label: 'Lighting method', value: capitalize(nycthemeralCycle['lighting']) },
 			{ label: 'Lighting hours', value: computeLightingHours(nycthemeralCycle) }
 		]}
 		actionLabel="Edit nycthemeral cycle"
@@ -267,25 +268,71 @@
 
 {#if environmentParameters !== undefined && (appState.currentUser.can(permissions.OPERATE) || environmentParameters.length > 0)}
 	<h2>Environment parameters</h2>
+	{@const tableColumns = [
+		{ label: 'Parameter', key: 'parameter', formatter: capitalize },
+		{ label: 'Day', key: 'day', formatter: (value) => value.toFixed(1) },
+		{ label: 'Night', key: 'night', formatter: (value) => value.toFixed(1) },
+		{ label: 'Hysteresis', key: 'hysteresis', formatter: (value) => value.toFixed(1) },
+		{ label: 'Alarm', key: 'alarm', formatter: valueOrNone },
+		{
+			label: 'Actuator group ↗',
+			key: 'linked_actuator_group_increase',
+			formatter: capitalizeOrNone
+		},
+		{
+			label: 'Actuator group ↘',
+			key: 'linked_actuator_group_decrease',
+			formatter: capitalizeOrNone
+		}
+	]}
+	{@const formFields = [
+		{
+			label: 'Parameter',
+			key: 'parameter',
+			selectFrom: climateParameters,
+			update: { disabled: true }
+		},
+		{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
+		{ label: 'Night', key: 'night', type: 'number', step: '0.1' },
+		{
+			label: 'Hysteresis',
+			key: 'hysteresis',
+			type: 'number',
+			min: '0',
+			step: '0.1',
+			required: false
+		},
+		{
+			label: 'Alarm',
+			key: 'alarm',
+			type: 'number',
+			min: '0',
+			step: '0.1',
+			deserializer: noneOrValue,
+			required: false
+		},
+		{
+			label: 'Actuator group ↗',
+			key: 'linked_actuator_group_increase',
+			serializer: valueOrEmpty,
+			deserializer: noneOrValue,
+			required: false,
+			create: { hint: 'Empty: default actuator group' },
+			update: { hint: 'Empty: no actuator group; <DEFAULT>: default group' }
+		},
+		{
+			label: 'Actuator group ↘',
+			key: 'linked_actuator_group_decrease',
+			serializer: valueOrEmpty,
+			deserializer: noneOrValue,
+			required: false,
+			create: { hint: 'Empty: default actuator group' },
+			update: { hint: 'Empty: no actuator group; <DEFAULT>: default group' }
+		}
+	]}
 	<Table
 		tableID="environmentParametersTable"
-		columns={[
-			{ label: 'Parameter', key: 'parameter', formatter: capitalize },
-			{ label: 'Day', key: 'day', formatter: (value) => value.toFixed(1) },
-			{ label: 'Night', key: 'night', formatter: (value) => value.toFixed(1) },
-			{ label: 'Hysteresis', key: 'hysteresis', formatter: (value) => value.toFixed(1) },
-			{ label: 'Alarm', key: 'alarm', formatter: valueOrNone },
-			{
-				label: 'Actuator group ↗',
-				key: 'linked_actuator_group_increase',
-				formatter: capitalizeOrNone
-			},
-			{
-				label: 'Actuator group ↘',
-				key: 'linked_actuator_group_decrease',
-				formatter: capitalizeOrNone
-			}
-		]}
+		{tableColumns}
 		data={environmentParameters}
 		editable={true}
 		createLabel="Add a parameter"
@@ -301,42 +348,7 @@
 		{#snippet title()}{'Add a new environment parameter'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{ label: 'Parameter', key: 'parameter', selectFrom: climateParameters },
-					{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
-					{ label: 'Night', key: 'night', type: 'number', step: '0.1' },
-					{
-						label: 'Hysteresis',
-						key: 'hysteresis',
-						type: 'number',
-						min: '0',
-						step: '0.1',
-						required: false
-					},
-					{
-						label: 'Alarm',
-						key: 'alarm',
-						type: 'number',
-						min: '0',
-						step: '0.1',
-						deserializer: noneOrValue,
-						required: false
-					},
-					{
-						label: 'Actuator group ↗',
-						key: 'linked_actuator_group_increase',
-						deserializer: noneOrValue,
-						required: false,
-						hint: 'Empty: default actuator group'
-					},
-					{
-						label: 'Actuator group ↘',
-						key: 'linked_actuator_group_decrease',
-						deserializer: noneOrValue,
-						required: false,
-						hint: 'Empty: default actuator group'
-					}
-				]}
+				data={formRows(formFields)}
 				onconfirm={(payload) => {
 					crudRequest(
 						`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u`,
@@ -356,66 +368,7 @@
 		{#snippet title()}{`Update ${environmentParameter['parameter']} environment parameter`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{
-						label: 'Parameter',
-						key: 'parameter',
-						value: environmentParameter['parameter'],
-						selectFrom: climateParameters,
-						disabled: true
-					},
-					{
-						label: 'Day',
-						key: 'day',
-						type: 'number',
-						step: '0.1',
-						value: environmentParameter['day']
-					},
-					{
-						label: 'Night',
-						key: 'night',
-						type: 'number',
-						step: '0.1',
-						value: environmentParameter['night']
-					},
-					{
-						label: 'Hysteresis',
-						key: 'hysteresis',
-						type: 'number',
-						min: '0',
-						step: '0.1',
-						required: false,
-						value: environmentParameter['hysteresis']
-					},
-					{
-						label: 'Alarm',
-						key: 'alarm',
-						type: 'number',
-						min: '0',
-						step: '0.1',
-						required: false,
-						deserializer: noneOrValue,
-						value: environmentParameter['alarm']
-					},
-					{
-						label: 'Actuator group ↗',
-						key: 'linked_actuator_group_increase',
-						required: false,
-						serializer: valueOrEmpty,
-						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group; <DEFAULT>: default group',
-						value: environmentParameter['linked_actuator_group_increase']
-					},
-					{
-						label: 'Actuator group ↘',
-						key: 'linked_actuator_group_decrease',
-						required: false,
-						serializer: valueOrEmpty,
-						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group; <DEFAULT>: default group',
-						value: environmentParameter['linked_actuator_group_decrease']
-					}
-				]}
+				data={formRows(formFields, environmentParameter)}
 				onconfirm={(payload) => {
 					const parameter = environmentParameter['parameter'];
 					crudRequest(
@@ -458,15 +411,36 @@
 
 {#if weatherEvents !== undefined && (appState.currentUser.can(permissions.OPERATE) || weatherEvents.length > 0)}
 	<h2>Weather events</h2>
+	{@const tableColumns = [
+		{ label: 'Parameter', key: 'parameter', formatter: capitalize },
+		{ label: 'Pattern', key: 'pattern' },
+		{ label: 'Duration', key: 'duration', formatter: (value) => value.toFixed(1) },
+		{ label: 'Level', key: 'level', formatter: (value) => value.toFixed(1) },
+		{ label: 'Actuator group', key: 'linked_actuator_group', formatter: capitalizeOrNone }
+	]}
+	{@const formFields = [
+		{
+			label: 'Parameter',
+			key: 'parameter',
+			selectFrom: weatherParameters,
+			update: { disabled: true }
+		},
+		{ label: 'Pattern', key: 'pattern', type: 'text' },
+		{ label: 'Duration', key: 'duration', type: 'number', step: '0.1' },
+		{ label: 'Level', key: 'level', type: 'number', min: '0', max: '100', step: '0.1' },
+		{
+			label: 'Actuator group',
+			key: 'linked_actuator_group',
+			serializer: valueOrEmpty,
+			deserializer: noneOrValue,
+			required: false,
+			create: { hint: 'Empty: default actuator group' },
+			update: { hint: 'Empty: no actuator group; <DEFAULT>: default group' }
+		}
+	]}
 	<Table
 		tableID="weatherEventsTable"
-		columns={[
-			{ label: 'Parameter', key: 'parameter', formatter: capitalize },
-			{ label: 'Pattern', key: 'pattern' },
-			{ label: 'Duration', key: 'duration', formatter: (value) => value.toFixed(1) },
-			{ label: 'Level', key: 'level', formatter: (value) => value.toFixed(1) },
-			{ label: 'Actuator group', key: 'linked_actuator_group', formatter: capitalizeOrNone }
-		]}
+		{tableColumns}
 		data={weatherEvents}
 		editable={true}
 		createLabel="Add a weather event"
@@ -482,19 +456,7 @@
 		{#snippet title()}{'Add a new weather event'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{ label: 'Parameter', key: 'parameter', selectFrom: weatherParameters },
-					{ label: 'Pattern', key: 'pattern', type: 'text' },
-					{ label: 'Duration', key: 'duration', type: 'number', step: '0.1' },
-					{ label: 'Level', key: 'level', type: 'number', min: '0', max: '100', step: '0.1' },
-					{
-						label: 'Actuator group',
-						key: 'linked_actuator_group',
-						deserializer: noneOrValue,
-						required: false,
-						hint: 'Empty: default actuator group'
-					}
-				]}
+				data={formRows(formFields)}
 				onconfirm={(payload) => {
 					crudRequest(`gaia/ecosystem/u/${ecosystemUID}/weather_event/u`, 'create', payload);
 					closeModal();
@@ -510,46 +472,7 @@
 		{#snippet title()}{`Update ${weatherEvent['parameter']} weather event`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{
-						label: 'Parameter',
-						key: 'parameter',
-						value: weatherEvent['parameter'],
-						selectFrom: weatherParameters,
-						disabled: true
-					},
-					{
-						label: 'Pattern',
-						key: 'pattern',
-						type: 'text',
-						value: weatherEvent['pattern']
-					},
-					{
-						label: 'Duration',
-						key: 'duration',
-						type: 'number',
-						step: '0.1',
-						value: weatherEvent['duration']
-					},
-					{
-						label: 'Level',
-						key: 'level',
-						type: 'number',
-						min: '0',
-						max: '100',
-						step: '0.1',
-						value: weatherEvent['level']
-					},
-					{
-						label: 'Actuator group',
-						key: 'linked_actuator_group',
-						required: false,
-						serializer: valueOrEmpty,
-						deserializer: noneOrValue,
-						hint: 'Empty: no actuator group; <DEFAULT>: default group',
-						value: weatherEvent['linked_actuator_group']
-					}
-				]}
+				data={formRows(formFields, weatherEvent)}
 				onconfirm={(payload) => {
 					const parameter = weatherEvent['parameter'];
 					crudRequest(
@@ -589,26 +512,43 @@
 
 {#if hardwareObjects !== undefined && (appState.currentUser.can(permissions.OPERATE) || hardwareObjects.length > 0)}
 	<h2>Hardware</h2>
+	{@const tableColumns = [
+		{ label: 'Name', key: 'name' },
+		{ label: 'UID', key: 'uid' },
+		{ label: 'Level', key: 'level', formatter: capitalize },
+		{ label: 'Type', key: 'type', formatter: capitalize },
+		{ label: 'Groups', key: 'groups', formatter: joinTags },
+		{ label: 'Model', key: 'model' },
+		{ label: 'Address', key: 'address' },
+		{
+			label: 'Last log entry',
+			key: 'last_log',
+			formatter: (value) => {
+				if (!value) return '';
+				const date = new Date(value);
+				return formatDateTime(date);
+			}
+		}
+	]}
+	{@const formFields = [
+		{ label: 'Name', key: 'name' },
+		{ label: 'UID', key: 'uid', create: false, update: { disabled: true } },
+		{ label: 'Level', key: 'level', selectFrom: hardwareLevels },
+		{ label: 'Type', key: 'type', selectFrom: hardwareTypes, update: { disabled: true } },
+		{
+			label: 'Groups',
+			key: 'groups',
+			required: false,
+			serializer: joinTags,
+			deserializer: splitTags,
+			hint: 'Comma separated groups'
+		},
+		{ label: 'Model', key: 'model', update: { disabled: true } },
+		{ label: 'Address', key: 'address' }
+	]}
 	<Table
 		tableID="hardwareTable"
-		columns={[
-			{ label: 'Name', key: 'name' },
-			{ label: 'UID', key: 'uid' },
-			{ label: 'Level', key: 'level', formatter: capitalize },
-			{ label: 'Type', key: 'type', formatter: capitalize },
-			{ label: 'Groups', key: 'groups', formatter: joinTags },
-			{ label: 'Model', key: 'model' },
-			{ label: 'Address', key: 'address' },
-			{
-				label: 'Last log entry',
-				key: 'last_log',
-				formatter: (value) => {
-					if (!value) return '';
-					const date = new Date(value);
-					return formatDateTime(date);
-				}
-			}
-		]}
+		{tableColumns}
 		data={hardwareObjects}
 		editable={true}
 		createLabel="Add hardware"
@@ -621,20 +561,7 @@
 		{#snippet title()}{'Add a new hardware'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{ label: 'Name', key: 'name' },
-					{ label: 'Level', key: 'level', selectFrom: hardwareLevels },
-					{ label: 'Type', key: 'type', selectFrom: hardwareTypes },
-					{
-						label: 'Groups',
-						key: 'groups',
-						required: false,
-						deserializer: splitTags,
-						hint: 'Comma separated groups'
-					},
-					{ label: 'Model', key: 'model' },
-					{ label: 'Address', key: 'address' }
-				]}
+				data={formRows(formFields)}
 				onconfirm={(payload) => {
 					crudRequest(`gaia/ecosystem/u/${ecosystemUID}/hardware`, 'create', payload);
 					closeModal();
@@ -647,34 +574,7 @@
 		{#snippet title()}{`Update '${hardware['name']}' hardware`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={[
-					{ label: 'Name', key: 'name', value: hardware['name'] },
-					{ label: 'UID', key: 'uid', value: hardware['uid'], disabled: true },
-					{
-						label: 'Level',
-						key: 'level',
-						value: hardware['level'],
-						selectFrom: hardwareLevels
-					},
-					{
-						label: 'Type',
-						key: 'type',
-						value: hardware['type'],
-						selectFrom: hardwareTypes,
-						disabled: true
-					},
-					{
-						label: 'Groups',
-						key: 'groups',
-						value: hardware['groups'],
-						required: false,
-						serializer: joinTags,
-						deserializer: splitTags,
-						hint: 'Comma separated groups'
-					},
-					{ label: 'Model', key: 'model', value: hardware['model'], disabled: true },
-					{ label: 'Address', key: 'address', value: hardware['address'] }
-				]}
+				data={formRows(formFields, hardware)}
 				onconfirm={(payload) => {
 					const uid = hardware['uid'];
 					crudRequest(`gaia/ecosystem/u/${ecosystemUID}/hardware/u/${uid}`, 'update', payload);

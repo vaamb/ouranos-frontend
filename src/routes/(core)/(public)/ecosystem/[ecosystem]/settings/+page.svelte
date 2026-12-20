@@ -43,9 +43,10 @@
 	let ecosystemState = $derived(gaiaState.ecosystemsState[ecosystemUID]);
 	let ecosystemStatusClass = $derived(computeEcosystemStatusClass(ecosystemState));
 
-	const valueOrNone = function (value) {
-		return value === null ? 'None' : value;
-	};
+	const valueOrNone = (value) => (value === null ? 'None' : value);
+	const capitalizeOrNone = (value) => (value === null ? 'None' : capitalize(value));
+	const valueOrEmpty = (value) => value ?? '';
+	const noneOrValue = (v) => (v === '' || v === null || v === 'None' ? null : v);
 
 	const statusWord = function (statusClass) {
 		if (statusClass === ecosystemOperationStatus.disconnected) {
@@ -273,7 +274,17 @@
 			{ label: 'Day', key: 'day', serializer: (value) => value.toFixed(1) },
 			{ label: 'Night', key: 'night', serializer: (value) => value.toFixed(1) },
 			{ label: 'Hysteresis', key: 'hysteresis', serializer: (value) => value.toFixed(1) },
-			{ label: 'Alarm', key: 'alarm', serializer: valueOrNone }
+			{ label: 'Alarm', key: 'alarm', serializer: valueOrNone },
+			{
+				label: 'Actuator group ↗',
+				key: 'linked_actuator_group_increase',
+				serializer: capitalizeOrNone
+			},
+			{
+				label: 'Actuator group ↘',
+				key: 'linked_actuator_group_decrease',
+				serializer: capitalizeOrNone
+			}
 		]}
 		data={environmentParameters}
 		editable={true}
@@ -294,15 +305,36 @@
 					{ label: 'Parameter', key: 'parameter', selectFrom: climateParameters },
 					{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
 					{ label: 'Night', key: 'night', type: 'number', step: '0.1' },
-					{ label: 'Hysteresis', key: 'hysteresis', type: 'number', min: '0', step: '0.1' },
+					{
+						label: 'Hysteresis',
+						key: 'hysteresis',
+						type: 'number',
+						min: '0',
+						step: '0.1',
+						required: false
+					},
 					{
 						label: 'Alarm',
 						key: 'alarm',
 						type: 'number',
 						min: '0',
 						step: '0.1',
-						serializer: valueOrNone,
+						deserializer: noneOrValue,
 						required: false
+					},
+					{
+						label: 'Actuator group ↗',
+						key: 'linked_actuator_group_increase',
+						deserializer: noneOrValue,
+						required: false,
+						hint: 'Empty: default actuator group'
+					},
+					{
+						label: 'Actuator group ↘',
+						key: 'linked_actuator_group_decrease',
+						deserializer: noneOrValue,
+						required: false,
+						hint: 'Empty: default actuator group'
 					}
 				]}
 				onconfirm={(payload) => {
@@ -352,6 +384,7 @@
 						type: 'number',
 						min: '0',
 						step: '0.1',
+						required: false,
 						value: environmentParameter['hysteresis']
 					},
 					{
@@ -360,8 +393,27 @@
 						type: 'number',
 						min: '0',
 						step: '0.1',
-						serializer: valueOrNone,
+						required: false,
+						deserializer: noneOrValue,
 						value: environmentParameter['alarm']
+					},
+					{
+						label: 'Actuator group ↗',
+						key: 'linked_actuator_group_increase',
+						required: false,
+						serializer: valueOrEmpty,
+						deserializer: noneOrValue,
+						hint: 'Empty: no actuator group',
+						value: environmentParameter['linked_actuator_group_increase']
+					},
+					{
+						label: 'Actuator group ↘',
+						key: 'linked_actuator_group_decrease',
+						required: false,
+						serializer: valueOrEmpty,
+						deserializer: noneOrValue,
+						hint: 'Empty: no actuator group',
+						value: environmentParameter['linked_actuator_group_decrease']
 					}
 				]}
 				onconfirm={(payload) => {

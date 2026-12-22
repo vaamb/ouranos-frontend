@@ -69,4 +69,45 @@ describe('formRows', () => {
 		const rows = formRows([{ label: 'Name', key: 'name', update: { value: 'Other' } }], record);
 		expect(rows[0]['value']).toBe('Other');
 	});
+
+	it('lets a create override set a default value', () => {
+		const rows = formRows([{ label: 'Level', key: 'level', create: { value: 'low' } }]);
+		expect(rows[0]['value']).toBe('low');
+	});
+
+	it('lets an override replace a shared key', () => {
+		const alarm: FieldSpec = {
+			label: 'Alarm',
+			key: 'alarm',
+			required: true,
+			update: { required: false }
+		};
+		expect(formRows([alarm])[0]['required']).toBe(true);
+		expect(formRows([alarm], record)[0]['required']).toBe(false);
+	});
+
+	// 0, false, '' and null are real values, they must not be taken for missing ones
+	it.each([0, false, '', null])('prefills the update form with %j', (value) => {
+		const rows = formRows([{ label: 'Alarm', key: 'alarm' }], { alarm: value });
+		expect(rows[0]['value']).toBe(value);
+	});
+
+	it('builds the update form even when the record is empty', () => {
+		const rows = formRows(fields, {});
+		expect(rows.map((row) => row['key'])).toEqual(['name', 'uid', 'alarm']);
+		expect(rows.every((row) => row['value'] === undefined)).toBe(true);
+	});
+
+	// The same specs build both forms, again each time a form is opened
+	it('leaves the specs and the record untouched', () => {
+		const spec: FieldSpec = Object.freeze({
+			label: 'Name',
+			key: 'name',
+			create: Object.freeze({ hint: 'Unique' }),
+			update: Object.freeze({ disabled: true })
+		});
+		const frozenRecord = Object.freeze({ name: 'Fan' });
+		expect(() => formRows([spec])).not.toThrow();
+		expect(() => formRows([spec], frozenRecord)).not.toThrow();
+	});
 });

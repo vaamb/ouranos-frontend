@@ -28,3 +28,20 @@ jobs:
 
       - name: Check formatting with prettier
         run: npm run format:check
+
+  svelte-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check with svelte-check
+        run: npm run check

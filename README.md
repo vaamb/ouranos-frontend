@@ -46,7 +46,7 @@ Features
 Requirements
 ------------
 
-- Node.js LTS (20+) and npm
+- Node.js 24+ and npm
 - Python 3.11+ and `uv` (for the Ouranos plugin wrapper)
 - A running [Ouranos](https://github.com/vaamb/ouranos-core) instance
 

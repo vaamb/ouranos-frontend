@@ -29,6 +29,8 @@
   contract 2 (#376, #377)
 - The install script declares `ouranos-frontend` in Ouranos' master `pyproject.toml`, now
   the source of truth for the installed plugins (#378)
+- **Node.js 24 or later is required.** npm 10, shipped with Node.js 22, crashes when installing
+  the dependencies (#402)
 
 ### Fixed
 - Two warnings or calendar events with the same title no longer break their list on the home
@@ -53,6 +55,9 @@
 - `Form` only deserializes the fields that were edited, and leaves out any field whose value
   deserializes to the new `MISSING` sentinel, which is the default for an empty field
   (#387, #394)
+- The code is formatted with prettier. The formatting, the types (with `svelte-check`) and the
+  unit tests are now checked in CI. `prettier` and its Svelte plugin are pinned, so run
+  `npm run format` when bumping them (#402)
 
 ---
 

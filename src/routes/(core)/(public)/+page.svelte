@@ -177,8 +177,7 @@
 							<span>
 								<b>{event['title']}</b>
 								— until {event['end_time'].toLocaleDateString('en-GB')}
-							</span
-							>
+							</span>
 						</div>
 					{/each}
 					{#each sortedCalendarEvents['future'] as event (event['id'])}

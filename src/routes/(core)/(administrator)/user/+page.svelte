@@ -55,11 +55,8 @@
 			crudIndex = payload['rowIndex'];
 		}}
 	/>
-	<Modal
-		showModal={crudAction === 'create'}
-		onclose={resetModal}
-	>
-		{#snippet title()}{"Invite a new user"}{/snippet}
+	<Modal showModal={crudAction === 'create'} onclose={resetModal}>
+		{#snippet title()}{'Invite a new user'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={[
@@ -82,10 +79,7 @@
 			/>
 		{/snippet}
 	</Modal>
-	<Modal
-		showModal={crudAction === 'delete'}
-		onclose={resetModal}
-	>
+	<Modal showModal={crudAction === 'delete'} onclose={resetModal}>
 		{#snippet title()}{`Delete ${users[crudIndex]['username']}?`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Are you sure you want to delete {users[crudIndex]['username']}?</p>

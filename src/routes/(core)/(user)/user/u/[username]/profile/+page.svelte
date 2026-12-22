@@ -100,10 +100,7 @@
 	actions={profileActions}
 	actionPermission={null}
 />
-<Modal
-	showModal={crudAction === 'update'}
-	onclose={resetCrudAction}
->
+<Modal showModal={crudAction === 'update'} onclose={resetCrudAction}>
 	{#snippet title()}{`Update ${userDescription['username']}'s user info`}{/snippet}
 	{#snippet children(closeModal)}
 		<Form
@@ -124,10 +121,7 @@
 	{/snippet}
 </Modal>
 {#if serviceEnabled(servicesState.services, 'email')}
-	<Modal
-		showModal={crudAction === 'confirm'}
-		onclose={resetCrudAction}
-	>
+	<Modal showModal={crudAction === 'confirm'} onclose={resetCrudAction}>
 		{#snippet title()}{`Confirm ${userDescription['username']}'s account`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Send a confirmation mail to {userDescription['username']}?</p>
@@ -145,10 +139,7 @@
 			/>
 		{/snippet}
 	</Modal>
-	<Modal
-		showModal={crudAction === 'reset_password'}
-		onclose={resetCrudAction}
-	>
+	<Modal showModal={crudAction === 'reset_password'} onclose={resetCrudAction}>
 		{#snippet title()}{`Change ${userDescription['username']}'s password`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Send a mail to change {userDescription['username']}'s password ?</p>
@@ -167,10 +158,7 @@
 		{/snippet}
 	</Modal>
 {/if}
-<Modal
-	showModal={crudAction === 'delete'}
-	onclose={resetCrudAction}
->
+<Modal showModal={crudAction === 'delete'} onclose={resetCrudAction}>
 	{#snippet title()}{`Delete ${userDescription['username']}'s account`}{/snippet}
 	{#snippet children(closeModal)}
 		<p>Are you sure you want to delete {userDescription['username']}'s account ?</p>

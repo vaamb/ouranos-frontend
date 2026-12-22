@@ -1,4 +1,8 @@
-import { fetchCurrentUserData, fetchServerContractsVersion, fetchServerInfo } from '$lib/queries.ts';
+import {
+	fetchCurrentUserData,
+	fetchServerContractsVersion,
+	fetchServerInfo
+} from '$lib/queries.ts';
 import { getAppMode } from '$lib/utils/consts.ts';
 import { createUser } from '$lib/utils/factories.ts';
 
@@ -21,7 +25,7 @@ export async function load({ cookies, request }) {
 		const clientUserAgent = request.headers.get('user-agent');
 		const { currentUserData } = await fetchCurrentUserData({
 			headers: {
-				'Cookie': clientSessionCookie,
+				Cookie: clientSessionCookie,
 				'User-Agent': clientUserAgent
 			}
 		});

@@ -90,12 +90,12 @@
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Raleway', system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  overflow-y: scroll;
+	background: var(--bg);
+	color: var(--text);
+	font-family: 'Raleway', system-ui, sans-serif;
+	font-size: 15px;
+	line-height: 1.5;
+	overflow-y: scroll;
 }
 
 h1 {
@@ -301,4 +301,3 @@ a {
 	border-top: 0;
 	border-bottom: 1px solid var(--border-strong);
 }
-

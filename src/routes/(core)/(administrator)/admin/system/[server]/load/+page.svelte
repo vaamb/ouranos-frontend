@@ -406,8 +406,8 @@
 						</div>
 					{:else}
 						<p class="thin">
-							Not enough records yet to draw a line. This chart appears once the server has
-							logged a few more samples.
+							Not enough records yet to draw a line. This chart appears once the server has logged a
+							few more samples.
 						</p>
 					{/if}
 				</figure>

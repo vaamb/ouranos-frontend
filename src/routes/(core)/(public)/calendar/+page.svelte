@@ -14,16 +14,14 @@
 	let events = $state([]);
 
 	const refreshEvents = function () {
-		fetchCalendarEvents(new Date(year, month, 1), new Date(year, month + 1, 1)).then(
-			(data) => {
-				events = data;
-			}
-		);
+		fetchCalendarEvents(new Date(year, month, 1), new Date(year, month + 1, 1)).then((data) => {
+			events = data;
+		});
 	};
 
 	$effect(() => {
 		if (appState.currentUser.isAuthenticated) {
-			refreshEvents()
+			refreshEvents();
 		}
 	});
 
@@ -63,16 +61,16 @@
 	handleCrudEvent={(event, detail) => {
 		if (event === 'create') {
 			crudRequest('app/services/calendar/u', 'create', detail);
-			refreshEvents()
+			refreshEvents();
 		} else if (event === 'update') {
 			const eventID = detail['eventID'];
 			delete detail['eventID'];
 			crudRequest(`app/services/calendar/u/${eventID}`, 'update', detail);
-			refreshEvents()
+			refreshEvents();
 		} else if (event === 'delete') {
 			const eventID = detail['eventID'];
 			crudRequest(`app/services/calendar/u/${eventID}`, 'delete');
-			refreshEvents()
+			refreshEvents();
 		}
 	}}
 />

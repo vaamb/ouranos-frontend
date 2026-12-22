@@ -50,11 +50,8 @@
 	}}
 />
 
-<Modal
-	showModal={crudAction === 'create'}
-	onclose={resetModal}
->
-	{#snippet title()}{"Create a new topic"}{/snippet}
+<Modal showModal={crudAction === 'create'} onclose={resetModal}>
+	{#snippet title()}{'Create a new topic'}{/snippet}
 	{#snippet children(closeModal)}
 		<Form
 			data={[
@@ -77,15 +74,17 @@
 	{/snippet}
 </Modal>
 {#if servicesState.wikiTopics[crudIndex]}
-	<Modal
-		showModal={crudAction === 'update'}
-		onclose={resetModal}
-	>
+	<Modal showModal={crudAction === 'update'} onclose={resetModal}>
 		{#snippet title()}{`Update ${servicesState.wikiTopics[crudIndex]['name']} topic`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={[
-					{ label: 'Name', key: 'name', value: servicesState.wikiTopics[crudIndex]['name'], type: 'text' },
+					{
+						label: 'Name',
+						key: 'name',
+						value: servicesState.wikiTopics[crudIndex]['name'],
+						type: 'text'
+					},
 					{
 						label: 'Description',
 						key: 'description',
@@ -114,10 +113,7 @@
 			/>
 		{/snippet}
 	</Modal>
-	<Modal
-		showModal={crudAction === 'delete'}
-		onclose={resetModal}
-	>
+	<Modal showModal={crudAction === 'delete'} onclose={resetModal}>
 		{#snippet title()}{`Delete ${servicesState.wikiTopics[crudIndex]['name']} topic`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Are you sure you want to delete '{servicesState.wikiTopics[crudIndex]['name']}' topic ?</p>
@@ -126,10 +122,10 @@
 				cancelLabel="Keep it"
 				danger
 				onconfirm={() => {
-					crudRequest(`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['name']}`, 'delete')
-					.then(
-						() => refreshTopics()
-					);
+					crudRequest(
+						`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['name']}`,
+						'delete'
+					).then(() => refreshTopics());
 					closeModal();
 				}}
 				oncancel={() => closeModal()}

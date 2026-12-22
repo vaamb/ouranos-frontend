@@ -6,15 +6,16 @@ import { defineConfig } from 'vitest/config';
 // "localhost". A reverse proxy that rewrites `Host` (such as nginx) therefore
 // gets a 403.
 const allowedHostsEnv = process.env['OURANOS_FRONTEND_ALLOWED_HOSTS'] || '';
-const allowedHosts = allowedHostsEnv.trim() === '*'
-	? true
-	: allowedHostsEnv.split(',').map((host) => host.trim()).filter(Boolean);
+const allowedHosts =
+	allowedHostsEnv.trim() === '*'
+		? true
+		: allowedHostsEnv
+				.split(',')
+				.map((host) => host.trim())
+				.filter(Boolean);
 
 export default defineConfig({
-	plugins: [
-		enhancedImages(),
-		sveltekit()
-	],
+	plugins: [enhancedImages(), sveltekit()],
 	server: {
 		allowedHosts: allowedHosts
 	},

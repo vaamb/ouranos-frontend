@@ -17,12 +17,7 @@
 </script>
 
 <div class="slider">
-	<button
-		role="switch"
-		{disabled}
-		aria-checked={checked}
-		aria-labelledby={label}
-		onclick={toggle}
+	<button role="switch" {disabled} aria-checked={checked} aria-labelledby={label} onclick={toggle}
 	></button>
 </div>
 

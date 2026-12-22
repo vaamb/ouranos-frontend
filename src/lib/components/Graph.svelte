@@ -11,7 +11,7 @@
 		suggestedMin = defaultMin,
 		defaultMax = 100,
 		suggestedMax = defaultMax,
-		height = "250px",
+		height = '250px',
 		legend = null,
 		xScale = null,
 		yScale = null

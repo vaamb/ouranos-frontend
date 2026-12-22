@@ -177,9 +177,7 @@
 />
 
 {#if cameras.length}
-	<p class="blurb">
-		The most recent frame from each camera.
-	</p>
+	<p class="blurb">The most recent frame from each camera.</p>
 
 	<div class="wall">
 		{#each cameras as camera (camera.uid)}

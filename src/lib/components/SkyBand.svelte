@@ -92,13 +92,30 @@
 			<div class="suntimes">
 				{#if sunTimes['sunrise']}
 					<span>
-						<svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="var(--amber)"
+							stroke-width="2"
+							stroke-linecap="round"
+							><circle cx="12" cy="12" r="4"></circle><path
+								d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+							></path></svg
+						>
 						&nbsp;{formatTimeShort(sunTimes['sunrise'])}
 					</span>
 				{/if}
 				{#if sunTimes['sunset']}
 					<span>
-						<svg viewBox="0 0 24 24" fill="none" stroke="var(--text-dim-solid)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="var(--text-dim-solid)"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg
+						>
 						&nbsp;{formatTimeShort(sunTimes['sunset'])}
 					</span>
 				{/if}
@@ -183,7 +200,9 @@
 		height: 78px;
 		border-radius: 6px;
 		border: 1px solid var(--band-edge);
-		box-shadow: var(--shadow), inset 0 0 40px #0000001a;
+		box-shadow:
+			var(--shadow),
+			inset 0 0 40px #0000001a;
 		overflow: hidden;
 	}
 
@@ -233,7 +252,9 @@
 		bottom: -1px;
 		width: 2px;
 		background: #fff;
-		box-shadow: 0 0 0 1px #00000030, 0 0 14px #ffffffcc;
+		box-shadow:
+			0 0 0 1px #00000030,
+			0 0 14px #ffffffcc;
 	}
 
 	.now::before {

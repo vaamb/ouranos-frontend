@@ -352,8 +352,8 @@
 						</div>
 					{:else}
 						<p class="thin">
-							Not enough readings yet to draw a line. The chamber records one health reading a
-							day, so this chart appears after a few more.
+							Not enough readings yet to draw a line. The chamber records one health reading a day,
+							so this chart appears after a few more.
 						</p>
 					{/if}
 

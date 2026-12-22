@@ -32,7 +32,10 @@
 	{articles.length === 1 ? 'article' : 'articles'}
 {/snippet}
 
-<TitleBar title="{capitalize(topicName)} articles index" sideBloc={articles.length ? count : null} />
+<TitleBar
+	title="{capitalize(topicName)} articles index"
+	sideBloc={articles.length ? count : null}
+/>
 <Table
 	tableID="wikiArticlesTable"
 	columns={[
@@ -56,11 +59,8 @@
 	}}
 />
 
-<Modal
-	showModal={crudAction === 'create'}
-	onclose={resetModal}
->
-	{#snippet title()}{"Create a new article"}{/snippet}
+<Modal showModal={crudAction === 'create'} onclose={resetModal}>
+	{#snippet title()}{'Create a new article'}{/snippet}
 	{#snippet children(closeModal)}
 		<Form
 			data={[
@@ -93,14 +93,14 @@
 				}
 				promise.then((contentText) => {
 					payload.content = contentText;
-					crudRequest(`app/services/wiki/topics/u/${topic['slug']}/u`, 'create', payload)
-					.then(() => {
-						fetchWikiArticles(topic['slug'])
-						.then((data) => {
-							articles = data;
-							closeModal();
-						});
-					});
+					crudRequest(`app/services/wiki/topics/u/${topic['slug']}/u`, 'create', payload).then(
+						() => {
+							fetchWikiArticles(topic['slug']).then((data) => {
+								articles = data;
+								closeModal();
+							});
+						}
+					);
 				});
 			}}
 			oncancel={() => closeModal()}
@@ -108,10 +108,7 @@
 	{/snippet}
 </Modal>
 {#if articles[crudIndex]}
-	<Modal
-		showModal={crudAction === 'delete'}
-		onclose={resetModal}
-	>
+	<Modal showModal={crudAction === 'delete'} onclose={resetModal}>
 		{#snippet title()}{`Delete ${articles[crudIndex]['name']} article`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>Are you sure you want to delete '{articles[crudIndex]['name']}' article ?</p>

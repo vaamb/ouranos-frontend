@@ -9,7 +9,7 @@
 		return Object.values(gaiaState.engines).map((engine) => ({
 			...engine,
 			last_seen: gaiaState.enginesState[engine['uid']]['last_seen'],
-			connected: gaiaState.enginesState[engine['uid']]['connected'],
+			connected: gaiaState.enginesState[engine['uid']]['connected']
 		}));
 	});
 

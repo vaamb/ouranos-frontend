@@ -64,7 +64,10 @@
 		background: var(--surface);
 		color: var(--text-dim-solid);
 		cursor: pointer;
-		transition: color 120ms ease, border-color 120ms ease, background 120ms ease;
+		transition:
+			color 120ms ease,
+			border-color 120ms ease,
+			background 120ms ease;
 	}
 
 	.button:hover {

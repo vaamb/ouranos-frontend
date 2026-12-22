@@ -125,7 +125,10 @@
 			syncEcosystemActuatorsState(ecosystemUID).then((states) =>
 				Promise.all(
 					Object.keys(states).map(async (actuatorGroup) => {
-						actuatorsRecords[actuatorGroup] = await fetchEcosystemActuatorRecords(ecosystemUID, actuatorGroup);
+						actuatorsRecords[actuatorGroup] = await fetchEcosystemActuatorRecords(
+							ecosystemUID,
+							actuatorGroup
+						);
 					})
 				)
 			),
@@ -148,11 +151,7 @@
 	{/if}
 {/snippet}
 
-<TitleBar
-	title="Actuators"
-	docTitle="Actuators in {ecosystemName}"
-	sideBloc={fitted}
-/>
+<TitleBar title="Actuators" docTitle="Actuators in {ecosystemName}" sideBloc={fitted} />
 
 {#if fittedActuators.length}
 	<p class="legend">

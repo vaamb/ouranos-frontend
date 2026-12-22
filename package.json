@@ -12,8 +12,9 @@
 		"preview": "vite preview",
 		"test": "playwright test",
 		"test:unit": "vitest",
-		"lint": "prettier --plugin-search-dir . --check . && eslint .",
-		"format": "prettier --plugin-search-dir . --write ."
+		"format:check": "prettier --check .",
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write ."
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.0.5",
@@ -29,8 +30,8 @@
 		"eslint": "^10.0.0",
 		"eslint-config-prettier": "^10.0.0",
 		"eslint-plugin-svelte": "^3.17.0",
-		"prettier": "^3.5.3",
-		"prettier-plugin-svelte": "^4.0.0",
+		"prettier": "3.9.6",
+		"prettier-plugin-svelte": "4.1.1",
 		"svelte": "^5.28.6",
 		"typescript": "^6.0.3",
 		"typescript-eslint": "^8.67.0",

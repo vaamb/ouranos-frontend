@@ -16,7 +16,7 @@ export async function load({ cookies, parent, request }) {
 	// Authenticated users have a session token available (User data comes from this token)
 	const authHeaders = currentUser.isAuthenticated
 		? {
-				'Cookie': 'session=' + cookies.get('session'),
+				Cookie: 'session=' + cookies.get('session'),
 				'User-Agent': request.headers.get('user-agent')
 			}
 		: undefined;

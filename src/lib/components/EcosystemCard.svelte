@@ -78,9 +78,9 @@
 		}
 		if (isEmpty(parts)) {
 			if (connected) {
-				parts.push("Connected")
+				parts.push('Connected');
 			} else {
-				parts.push("Disconnected")
+				parts.push('Disconnected');
 			}
 		}
 		return parts;
@@ -89,7 +89,9 @@
 	// The top importance-ranked sensors to surface. The set is pluggable, so we
 	// read the skeletons in order (environment first, then plants' substrate) and take
 	// the first few rather than hardcoding any measure.
-	let environmentSensors = $derived(gaiaState.ecosystemsSensorsSkeleton[getKey(uid, 'environment')] || []);
+	let environmentSensors = $derived(
+		gaiaState.ecosystemsSensorsSkeleton[getKey(uid, 'environment')] || []
+	);
 	let plantsSensors = $derived(gaiaState.ecosystemsSensorsSkeleton[getKey(uid, 'plants')] || []);
 	let healthSensors = $derived(gaiaState.ecosystemsSensorsSkeleton[getKey(uid, 'ecosystem')] || []);
 
@@ -218,26 +220,26 @@
 			<div class="empty-state">
 				<p>No sensors, actuators, or camera configured yet.</p>
 				{#if appState.currentUser.can(permissions.OPERATE)}
-					<a class="btn" href="{resolve(`/ecosystem/${slug}/settings`)}">Configure hardware →</a>
+					<a class="btn" href={resolve(`/ecosystem/${slug}/settings`)}>Configure hardware →</a>
 				{/if}
 			</div>
 		{:else}
 			<div class="cap-strip">
-				<a class="cap" href="{resolve(`/ecosystem/${slug}/settings`)}">Settings</a>
+				<a class="cap" href={resolve(`/ecosystem/${slug}/settings`)}>Settings</a>
 				{#if environmentSensors.length > 0}
-					<a class="cap" href="{resolve(`/ecosystem/${slug}/sensors/environment`)}">Environment</a>
+					<a class="cap" href={resolve(`/ecosystem/${slug}/sensors/environment`)}>Environment</a>
 				{/if}
 				{#if plantsSensors.length > 0}
-					<a class="cap" href="{resolve(`/ecosystem/${slug}/sensors/plants`)}">Plants</a>
+					<a class="cap" href={resolve(`/ecosystem/${slug}/sensors/plants`)}>Plants</a>
 				{/if}
 				{#if healthSensors.length > 0}
-					<a class="cap" href="{resolve(`/ecosystem/${slug}/sensors/health`)}">Health</a>
+					<a class="cap" href={resolve(`/ecosystem/${slug}/sensors/health`)}>Health</a>
 				{/if}
 				{#if !isEmpty(actuatorsState)}
-					<a class="cap" href="{resolve(`/ecosystem/${slug}/actuators`)}">Actuators</a>
+					<a class="cap" href={resolve(`/ecosystem/${slug}/actuators`)}>Actuators</a>
 				{/if}
 				{#if !isEmpty(cameraPicturesInfo)}
-					<a class="cap" href="{resolve(`/ecosystem/${slug}/camera`)}">
+					<a class="cap" href={resolve(`/ecosystem/${slug}/camera`)}>
 						Camera<span class="dot" class:on={cameraFresh} class:stale={!cameraFresh}></span>
 					</a>
 				{/if}
@@ -247,7 +249,7 @@
 		<div class="empty-state">
 			<p>This ecosystem is not currently running.</p>
 			{#if appState.currentUser.can(permissions.OPERATE)}
-				<a class="btn" href="{resolve(`/ecosystem/${slug}/settings`)}">Configure &amp; start →</a>
+				<a class="btn" href={resolve(`/ecosystem/${slug}/settings`)}>Configure &amp; start →</a>
 			{/if}
 		</div>
 	{:else}

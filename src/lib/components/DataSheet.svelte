@@ -43,8 +43,7 @@
 	let acts = $derived(actions ?? (actionLabel !== null ? [{ label: actionLabel, onaction }] : []));
 
 	let showActions = $derived(
-		acts.length > 0 &&
-			(actionPermission === null || appState.currentUser.can(actionPermission))
+		acts.length > 0 && (actionPermission === null || appState.currentUser.can(actionPermission))
 	);
 
 	const isBlank = function (value) {

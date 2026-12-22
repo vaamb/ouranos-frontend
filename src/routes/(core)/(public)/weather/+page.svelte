@@ -158,8 +158,7 @@
 				label: measure.label,
 				data: entries.map((entry) => entry[currentMeasure] * measure.scale),
 				borderColor: chartColors.line,
-				backgroundColor:
-					chartColors.line.length === 7 ? chartColors.line + '14' : chartColors.line,
+				backgroundColor: chartColors.line.length === 7 ? chartColors.line + '14' : chartColors.line,
 				fill: true,
 				borderWidth: 2,
 				lineTension: 0.4
@@ -239,10 +238,7 @@
 			await syncWeatherForecast();
 		}
 
-		if (
-			serviceEnabled(servicesState.services, 'suntimes') &&
-			servicesState.suntimes.length === 0
-		) {
+		if (serviceEnabled(servicesState.services, 'suntimes') && servicesState.suntimes.length === 0) {
 			servicesState.suntimes = await fetchSuntimes();
 		}
 	});
@@ -258,7 +254,10 @@
 
 <!-- ============ Right now ============ -->
 {#if !isEmpty(currently)}
-	<SectionHead title="Right now" aside="measured {formatTimeShort(new Date(currently['timestamp']))}" />
+	<SectionHead
+		title="Right now"
+		aside="measured {formatTimeShort(new Date(currently['timestamp']))}"
+	/>
 
 	<section class="now-card">
 		<div class="now-top">
@@ -272,9 +271,9 @@
 				<div class="now-sum">{capitalize(currently['summary'])}</div>
 				{#if week.length > 0}
 					<div class="now-sub">
-						Today {week[0]['temperature_min'].toFixed(0)}° to {week[0][
-							'temperature_max'
-						].toFixed(0)}°
+						Today {week[0]['temperature_min'].toFixed(0)}° to {week[0]['temperature_max'].toFixed(
+							0
+						)}°
 					</div>
 				{/if}
 			</div>
@@ -356,7 +355,11 @@
 			</div>
 			<div class="measures" role="group" aria-label="Measure">
 				{#each Object.entries(measures) as [key, measure] (key)}
-					<button type="button" onclick={setCurrentMeasure(key)} aria-pressed={key === currentMeasure}>
+					<button
+						type="button"
+						onclick={setCurrentMeasure(key)}
+						aria-pressed={key === currentMeasure}
+					>
 						{measure.label}
 					</button>
 				{/each}
@@ -424,7 +427,9 @@
 							<span class="delta">{deltaText(daylightMs(index) - daylightMs(index - 1))}</span>
 						{/if}
 						<span class="win">
-							{formatTimeShort(suntimes[index]['sunrise'])} → {formatTimeShort(suntimes[index]['sunset'])}
+							{formatTimeShort(suntimes[index]['sunrise'])} → {formatTimeShort(
+								suntimes[index]['sunset']
+							)}
 						</span>
 					{/if}
 				</div>
@@ -701,9 +706,9 @@
 	}
 
 	.week-head-num {
-		text-align: center;	
+		text-align: center;
 	}
-	
+
 	.week-row {
 		min-height: 54px;
 		border-top: 1px solid var(--border);

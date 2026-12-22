@@ -26,7 +26,7 @@ export async function load({ cookies, params, parent, request }) {
 	const clientUserAgent = request.headers.get('user-agent');
 	rv.userDescription = await fetchUserDescription(username, {
 		headers: {
-			'Cookie': clientSessionCookie,
+			Cookie: clientSessionCookie,
 			'User-Agent': clientUserAgent
 		}
 	});

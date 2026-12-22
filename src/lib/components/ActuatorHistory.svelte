@@ -188,7 +188,10 @@
 				<span
 					class="run"
 					class:live={run.end >= end}
-					style="left: {percent(run.start)}%; width: {Math.max(0.12, percent(run.end) - percent(run.start))}%"
+					style="left: {percent(run.start)}%; width: {Math.max(
+						0.12,
+						percent(run.end) - percent(run.start)
+					)}%"
 					role="img"
 					aria-label="On {runLabel(run)}"
 					onmouseenter={() => (hovered = run)}
@@ -209,7 +212,8 @@
 			<span
 				class="mode"
 				class:manual={segment.value !== 'automatic'}
-				style="left: {percent(segment.start)}%; width: {percent(segment.end) - percent(segment.start)}%"
+				style="left: {percent(segment.start)}%; width: {percent(segment.end) -
+					percent(segment.start)}%"
 			></span>
 		{/each}
 	</div>

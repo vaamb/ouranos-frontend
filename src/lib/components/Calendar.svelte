@@ -105,9 +105,7 @@
 	let laidOutEvents = $derived.by(() => {
 		const visible = events
 			.filter((event) => event['start_time'] <= lastOfMonth && event['end_time'] >= firstOfMonth)
-			.sort(
-				(a, b) => a['start_time'] - b['start_time'] || b['end_time'] - a['end_time']
-			);
+			.sort((a, b) => a['start_time'] - b['start_time'] || b['end_time'] - a['end_time']);
 
 		const laneEnds = []; // last day (ms) occupied, per lane
 		const laidOut = visible.map((event) => {
@@ -239,7 +237,8 @@
 			<button
 				class="ghost-button new-event"
 				type="button"
-				onclick={() => startCreate(today >= firstOfMonth && today <= lastOfMonth ? today : firstOfMonth)}
+				onclick={() =>
+					startCreate(today >= firstOfMonth && today <= lastOfMonth ? today : firstOfMonth)}
 			>
 				+ New event
 			</button>
@@ -890,7 +889,7 @@
 			--row: 30px;
 			grid-template-columns: 92px repeat(var(--lanes), minmax(190px, 1fr));
 		}
-			
+
 		.event.single-day .meta {
 			display: none;
 		}

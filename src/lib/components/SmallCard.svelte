@@ -11,7 +11,7 @@
 		{#if action}
 			{@render action()}
 		{:else if href}
-			<a class="link" href="{resolve(href)}">{linkText}</a>
+			<a class="link" href={resolve(href)}>{linkText}</a>
 		{/if}
 	</div>
 	{@render children?.()}

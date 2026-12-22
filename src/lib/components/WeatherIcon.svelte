@@ -113,7 +113,10 @@
 
 {#snippet cloudBolt()}
 	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-		<path stroke="var(--text-dim-solid)" d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973" />
+		<path
+			stroke="var(--text-dim-solid)"
+			d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"
+		/>
 		<path d="M13 12l-3 5h4l-3 5" />
 	</svg>
 {/snippet}

@@ -6,7 +6,7 @@
 
 	import { crudRequest } from '$lib/actions.svelte.ts';
 	import { gaiaState } from '$lib/store.svelte.ts';
-	import { capitalize, formatDateTime } from "$lib/utils/functions.ts";
+	import { capitalize, formatDateTime } from '$lib/utils/functions.ts';
 
 	// Crud-related variables and functions
 	let crudDataIndex = $state(null);
@@ -44,11 +44,8 @@
 			setCrudData(payload['rowIndex']);
 		}}
 	/>
-	<Modal
-		showModal={crudDataIndex !== null}
-		onclose={resetCrudData}
-	>
-		{#snippet title()}{"Mark a warning as solved"}{/snippet}
+	<Modal showModal={crudDataIndex !== null} onclose={resetCrudData}>
+		{#snippet title()}{'Mark a warning as solved'}{/snippet}
 		{#snippet children(closeModal)}
 			Are you sure you want to mark the warning '{gaiaState.warnings[crudDataIndex]
 				? gaiaState.warnings[crudDataIndex]['title']

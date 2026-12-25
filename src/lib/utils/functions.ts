@@ -41,6 +41,33 @@ export const dynamicSort = function <T extends object>(property: string): (a: T,
 	};
 };
 
+export const levenshtein = function (a: string, b: string): number {
+	if (a === b) return 0;
+	if (!a.length) return b.length;
+	if (!b.length) return a.length;
+
+	// Keep the shorter string as columns to minimize memory
+	if (a.length > b.length) [a, b] = [b, a];
+
+	let prev = Array.from({ length: a.length + 1 }, (_, i) => i);
+	let curr = new Array(a.length + 1);
+
+	for (let j = 1; j <= b.length; j++) {
+		curr[0] = j;
+		for (let i = 1; i <= a.length; i++) {
+			const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+			curr[i] = Math.min(
+				prev[i] + 1, // deletion
+				curr[i - 1] + 1, // insertion
+				prev[i - 1] + cost // substitution
+			);
+		}
+		[prev, curr] = [curr, prev];
+	}
+
+	return prev[a.length];
+};
+
 export const isEmpty = function (obj: object | undefined): boolean {
 	if (obj === undefined) {
 		return true;

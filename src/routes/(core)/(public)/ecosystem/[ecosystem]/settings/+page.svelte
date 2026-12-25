@@ -18,6 +18,7 @@
 
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
 	import {
+		actuatorTypes,
 		climateParameters,
 		ecosystemOperationStatus,
 		hardwareLevels,
@@ -119,6 +120,30 @@
 			? hardwareObjects[crudIndex]
 			: {}
 	);
+
+	let actuatorGroupSuggestions = $derived.by(() => {
+		const environmentSuggestions = (environmentParameters ?? [])
+			.flatMap((environment) => [
+				environment['linked_actuator_group_increase'],
+				environment['linked_actuator_group_decrease']
+			])
+			.filter((group) => group);
+		const weatherSuggestions = (weatherEvents ?? [])
+			.map((weather) => weather['linked_actuator_group'])
+			.filter((group) => group);
+		const hardwareSuggestions = (hardwareObjects ?? [])
+			// Don't use hardware groups from sensors and cameras
+			.filter((hardware) => !['sensor', 'camera'].includes(hardware['type']))
+			.flatMap((hardware) => hardware['groups'] ?? []);
+		return [
+			...new Set([
+				...actuatorTypes,
+				...environmentSuggestions,
+				...weatherSuggestions,
+				...hardwareSuggestions
+			])
+		];
+	});
 
 	onMount(async () => {
 		await syncEcosystemNycthemeralCycleData(ecosystemUID);
@@ -289,7 +314,7 @@
 		{
 			label: 'Parameter',
 			key: 'parameter',
-			selectFrom: climateParameters,
+			suggestions: climateParameters,
 			update: { disabled: true }
 		},
 		{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
@@ -314,6 +339,7 @@
 		{
 			label: 'Actuator group ↗',
 			key: 'linked_actuator_group_increase',
+			suggestions: actuatorGroupSuggestions,
 			serializer: valueOrEmpty,
 			deserializer: noneOrValue,
 			required: false,
@@ -323,6 +349,7 @@
 		{
 			label: 'Actuator group ↘',
 			key: 'linked_actuator_group_decrease',
+			suggestions: actuatorGroupSuggestions,
 			serializer: valueOrEmpty,
 			deserializer: noneOrValue,
 			required: false,
@@ -422,7 +449,7 @@
 		{
 			label: 'Parameter',
 			key: 'parameter',
-			selectFrom: weatherParameters,
+			suggestions: weatherParameters,
 			update: { disabled: true }
 		},
 		{ label: 'Pattern', key: 'pattern', type: 'text' },
@@ -431,6 +458,7 @@
 		{
 			label: 'Actuator group',
 			key: 'linked_actuator_group',
+			suggestions: actuatorGroupSuggestions,
 			serializer: valueOrEmpty,
 			deserializer: noneOrValue,
 			required: false,

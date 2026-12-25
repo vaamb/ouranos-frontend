@@ -3,7 +3,7 @@
 
 	import type { FormRow } from '$lib/types.ts';
 
-	import { isEmpty, isObject } from '$lib/utils/functions.ts';
+	import { isEmpty, isObject, levenshtein } from '$lib/utils/functions.ts';
 	import { MISSING } from '$lib/utils/consts.ts';
 
 	let {
@@ -36,6 +36,23 @@
 	const alwaysTrue = (value) => true;
 	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
 	const passThrough = (value) => value;
+
+	const closestMatch = function (value: string, choices: readonly string[]) {
+		// Same normalization as gaia-validators
+		const name = value.trim().toLowerCase().replaceAll(' ', '_');
+		if (name.length < 3 || choices.includes(name)) return undefined;
+		const maxDistance = name.length < 6 ? 1 : 2; // standard levenshtein minimum thresholds
+		let closest: string | undefined = undefined;
+		let closestDistance = maxDistance + 1;
+		for (const choice of choices) {
+			const distance = levenshtein(name, choice);
+			if (distance < closestDistance) {
+				closest = choice;
+				closestDistance = distance;
+			}
+		}
+		return closest;
+	};
 
 	const getValues = function (data: Array<FormRow>): Record<string, FieldState> {
 		const rv: Record<string, FieldState> = {};
@@ -135,8 +152,9 @@
 		value,
 		serializer,
 		deserializer,
-		selectFrom,
 		validate,
+		selectFrom,
+		suggestions,
 		required,
 		hint,
 		hintTone,
@@ -160,33 +178,7 @@
 					<em class="optional">Optional</em>
 				{/if}
 			</label>
-			{#if isEmpty(selectFrom)}
-				{#if row['type'] === 'file'}
-					<input
-						id={key}
-						bind:files={formDataValues[key]['files']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-						type="file"
-					/>
-				{:else if row['type'] === 'textarea'}
-					<textarea
-						id={key}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}></textarea>
-				{:else}
-					<input
-						id={key}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-					/>
-				{/if}
-			{:else}
+			{#if !isEmpty(selectFrom)}
 				<select
 					id={key}
 					bind:value={formDataValues[key]['value']}
@@ -209,6 +201,60 @@
 						{/if}
 					{/each}
 				</select>
+			{:else}
+				{#if row['type'] === 'file'}
+					<input
+						id={key}
+						bind:files={formDataValues[key]['files']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}
+						type="file"
+					/>
+				{:else if row['type'] === 'textarea'}
+					<textarea
+						id={key}
+						bind:value={formDataValues[key]['value']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}></textarea>
+				{:else}
+					<input
+						id={key}
+						list={suggestions ? `${key}-suggestions` : undefined}
+						autocomplete={suggestions ? 'off' : undefined}
+						bind:value={formDataValues[key]['value']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}
+					/>
+					{#if suggestions}
+						<datalist id={`${key}-suggestions`}>
+							{#each suggestions as suggestion (suggestion)}
+								<option value={suggestion}></option>
+							{/each}
+						</datalist>
+					{/if}
+				{/if}
+			{/if}
+		{/if}
+		{#if suggestions}
+			{@const closest =
+				suggestions && formDataValues[key]['touched']
+					? closestMatch(String(formDataValues[key]['value'] ?? ''), suggestions)
+					: undefined}
+			{#if closest}
+				<p class="hint" style={hintTone ? `--hint-tone: var(${hintTone})` : undefined}>
+					Did you mean
+					<button
+						type="button"
+						class="reset-button"
+						onclick={() => (formDataValues[key]['value'] = closest)}
+					>
+						{closest}
+					</button>
+					?
+				</p>
 			{/if}
 		{/if}
 		{#if hint}
@@ -429,5 +475,16 @@
 		font-size: 0.72rem;
 		line-height: 1.35;
 		color: var(--hint-tone, var(--text-faint));
+	}
+
+	/* The "did you mean" suggestion, reads as a link inside its sentence */
+	.hint button {
+		font-weight: 700;
+		color: var(--grow);
+		cursor: pointer;
+	}
+
+	.hint button:hover {
+		text-decoration: underline;
 	}
 </style>

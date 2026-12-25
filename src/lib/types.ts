@@ -87,8 +87,9 @@ export interface FormRow {
 	type?: string; // 'text' by default
 	serializer?: (value: any) => unknown; // Model/payload value -> input value, must be the inverse of `deserializer`
 	deserializer?: (value: any) => unknown; // Input value -> payload value, `MISSING` to leave it out of the payload
-	selectFrom?: Array<FormSelectChoice | string>;
 	validate?: (value: any, values: Record<string, unknown>) => boolean; // Ex. (value, values) => value === values['other']
+	selectFrom?: Array<FormSelectChoice | string>;
+	suggestions?: readonly string[];
 	required?: boolean; // true by default
 	hint?: string; // Rendered under the input
 	hintTone?: string; // A hint that reports on the value, not on the field. Ex. '--critical-red',

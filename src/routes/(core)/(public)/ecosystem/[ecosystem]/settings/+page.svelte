@@ -18,6 +18,7 @@
 
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
 	import {
+		actuatorTypes,
 		climateParameters,
 		ecosystemOperationStatus,
 		hardwareLevels,
@@ -134,7 +135,14 @@
 			// Don't use hardware groups from sensors and cameras
 			.filter((hardware) => !['sensor', 'camera'].includes(hardware['type']))
 			.flatMap((hardware) => hardware['groups'] ?? []);
-		return [...new Set([...environmentSuggestions, ...weatherSuggestions, ...hardwareSuggestions])];
+		return [
+			...new Set([
+				...actuatorTypes,
+				...environmentSuggestions,
+				...weatherSuggestions,
+				...hardwareSuggestions
+			])
+		];
 	});
 
 	onMount(async () => {

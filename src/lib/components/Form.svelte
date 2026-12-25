@@ -41,7 +41,7 @@
 		// Same normalization as gaia-validators
 		const name = value.trim().toLowerCase().replaceAll(' ', '_');
 		if (name.length < 3 || choices.includes(name)) return undefined;
-		const maxDistance = name.length < 6 ? 1 : 2;  // standard levenshtein minimum thresholds
+		const maxDistance = name.length < 6 ? 1 : 2; // standard levenshtein minimum thresholds
 		let closest: string | undefined = undefined;
 		let closestDistance = maxDistance + 1;
 		for (const choice of choices) {
@@ -249,7 +249,6 @@
 					<button
 						type="button"
 						class="reset-button"
-						style="color: var(--grow)"
 						onclick={() => (formDataValues[key]['value'] = closest)}
 					>
 						{closest}
@@ -476,5 +475,16 @@
 		font-size: 0.72rem;
 		line-height: 1.35;
 		color: var(--hint-tone, var(--text-faint));
+	}
+
+	/* The "did you mean" suggestion, reads as a link inside its sentence */
+	.hint button {
+		font-weight: 700;
+		color: var(--grow);
+		cursor: pointer;
+	}
+
+	.hint button:hover {
+		text-decoration: underline;
 	}
 </style>

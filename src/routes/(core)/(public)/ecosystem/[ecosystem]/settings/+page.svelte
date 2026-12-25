@@ -289,7 +289,7 @@
 		{
 			label: 'Parameter',
 			key: 'parameter',
-			selectFrom: climateParameters,
+			suggestions: climateParameters,
 			update: { disabled: true }
 		},
 		{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
@@ -422,7 +422,7 @@
 		{
 			label: 'Parameter',
 			key: 'parameter',
-			selectFrom: weatherParameters,
+			suggestions: weatherParameters,
 			update: { disabled: true }
 		},
 		{ label: 'Pattern', key: 'pattern', type: 'text' },

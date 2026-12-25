@@ -135,8 +135,9 @@
 		value,
 		serializer,
 		deserializer,
-		selectFrom,
 		validate,
+		selectFrom,
+		suggestions,
 		required,
 		hint,
 		hintTone,
@@ -160,33 +161,7 @@
 					<em class="optional">Optional</em>
 				{/if}
 			</label>
-			{#if isEmpty(selectFrom)}
-				{#if row['type'] === 'file'}
-					<input
-						id={key}
-						bind:files={formDataValues[key]['files']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-						type="file"
-					/>
-				{:else if row['type'] === 'textarea'}
-					<textarea
-						id={key}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}></textarea>
-				{:else}
-					<input
-						id={key}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-					/>
-				{/if}
-			{:else}
+			{#if !isEmpty(selectFrom)}
 				<select
 					id={key}
 					bind:value={formDataValues[key]['value']}
@@ -209,6 +184,41 @@
 						{/if}
 					{/each}
 				</select>
+			{:else}
+				{#if row['type'] === 'file'}
+					<input
+						id={key}
+						bind:files={formDataValues[key]['files']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}
+						type="file"
+					/>
+				{:else if row['type'] === 'textarea'}
+					<textarea
+						id={key}
+						bind:value={formDataValues[key]['value']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}></textarea>
+				{:else}
+					<input
+						id={key}
+						list={suggestions ? `${key}-suggestions` : undefined}
+						autocomplete={suggestions ? 'off' : undefined}
+						bind:value={formDataValues[key]['value']}
+						onblur={() => (formDataValues[key]['touched'] = true)}
+						aria-invalid={invalid}
+						{...inputAttrs}
+					/>
+					{#if suggestions}
+						<datalist id={`${key}-suggestions`}>
+							{#each suggestions as suggestion (suggestion)}
+								<option value={suggestion}></option>
+							{/each}
+						</datalist>
+					{/if}
+				{/if}
 			{/if}
 		{/if}
 		{#if hint}

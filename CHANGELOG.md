@@ -6,13 +6,17 @@
 
 ---
 
-## Unreleased
+## 0.13.0 — 2026-12-26
+_Contracts: ouranos-frontend ↔ ouranos-core REST v3, Socket.IO v2_
 
 ### Added
 - Hardware groups are shown and editable on the ecosystem settings page, and so are the
   actuator groups linked to climate parameters and weather events. An empty group field
   means the default group on creation and no actuator on update, where `<DEFAULT>` resets
   the default one (#395)
+- Climate and weather parameters are free-form: their fields suggest the known names rather
+  than restrict to them. Actuator group fields suggest the known groups too, and a near miss
+  gets a "Did you mean …" hint (#403, #404)
 - A footer with links to the about page and the GitHub repository (#382)
 - A copyright notice and a licence (LGPL-3.0-only) (#385)
 
@@ -25,15 +29,14 @@
 - Shorter blurbs on the sensors, camera, sensors health and server load pages (#379)
 - "Global overview" sits at the same level as "Ecosystems overview" when only one ecosystem
   card is shown (#384)
-- Sessions are extended through ouranos-core's `extend_session` route, which requires REST
-  contract 2 (#376, #377)
+- Sessions are extended through ouranos-core's `extend_session` route (#376, #377)
 - The install script declares `ouranos-frontend` in Ouranos' master `pyproject.toml`, now
   the source of truth for the installed plugins (#378)
 - **Node.js 24 or later is required.** npm 10, shipped with Node.js 22, crashes when installing
   the dependencies (#402)
-- **Requires REST contract 3 and Socket.IO contract 2.** The settings page uses ouranos-core's
-  `climate_parameter` routes, and "Environment parameters" are now called "Climate
-  parameters" (#XXX)
+- **Requires ouranos-core 0.13.0 or later** (REST contract 3 and Socket.IO contract 2). The
+  settings page uses its `climate_parameter` routes, and "Environment parameters" are now
+  called "Climate parameters" (#406)
 
 ### Fixed
 - Two warnings or calendar events with the same title no longer break their list on the home
@@ -49,15 +52,19 @@
   the lighting cycles and the managements are updated per ecosystem rather than replaced.
   The lighting span was always shown as "mimic", and an actuator level of 0 as no level
   (#400)
+- The switch timer is labelled "Switch in" rather than "Hold for": it delays the switch, it
+  doesn't limit how long it lasts (#405)
 
 ### Development
 - TypeScript migration continued: `consts`, `factories`, `queries`, `functions`, `actions`
   and `socketio` are now TypeScript files, `.ts` files can be imported directly, and `Form`
   and `Table` are partially typed (#388, #389, #390, #391, #392, #393, #394, #397, #398,
-  #400)
+  #400, #401)
 - `Form` only deserializes the fields that were edited, and leaves out any field whose value
   deserializes to the new `MISSING` sentinel, which is the default for an empty field
   (#387, #394)
+- The settings page builds its create and update forms from one field list, with `formRows()`
+  (#399)
 - The code is formatted with prettier. The formatting, the types (with `svelte-check`) and the
   unit tests are now checked in CI. `prettier` and its Svelte plugin are pinned, so run
   `npm run format` when bumping them (#402)

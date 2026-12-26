@@ -11,7 +11,7 @@
 
 	import { crudRequest, syncEcosystemNycthemeralCycleData } from '$lib/actions.svelte.ts';
 	import {
-		fetchEcosystemEnvironmentParameters,
+		fetchEcosystemClimateParameters,
 		fetchEcosystemHardware,
 		fetchEcosystemWeatherEvents
 	} from '$lib/queries.ts';
@@ -19,7 +19,7 @@
 	import { appState, gaiaState, getKey } from '$lib/store.svelte.ts';
 	import {
 		actuatorTypes,
-		climateParameters,
+		climateParameters as defaultClimateParameters,
 		ecosystemOperationStatus,
 		hardwareLevels,
 		hardwareTypes,
@@ -98,12 +98,10 @@
 	};
 
 	// Data to populate the tables and modals
-	let environmentParameters = $state(undefined);
-	let environmentParameter = $derived(
-		environmentParameters !== undefined &&
-			crudTable === 'climate_parameter' &&
-			crudIndex !== undefined
-			? environmentParameters[crudIndex]
+	let climateParameters = $state(undefined);
+	let climateParameter = $derived(
+		climateParameters !== undefined && crudTable === 'climate_parameter' && crudIndex !== undefined
+			? climateParameters[crudIndex]
 			: {}
 	);
 
@@ -122,10 +120,10 @@
 	);
 
 	let actuatorGroupSuggestions = $derived.by(() => {
-		const environmentSuggestions = (environmentParameters ?? [])
-			.flatMap((environment) => [
-				environment['linked_actuator_group_increase'],
-				environment['linked_actuator_group_decrease']
+		const climateSuggestions = (climateParameters ?? [])
+			.flatMap((climate) => [
+				climate['linked_actuator_group_increase'],
+				climate['linked_actuator_group_decrease']
 			])
 			.filter((group) => group);
 		const weatherSuggestions = (weatherEvents ?? [])
@@ -138,7 +136,7 @@
 		return [
 			...new Set([
 				...actuatorTypes,
-				...environmentSuggestions,
+				...climateSuggestions,
 				...weatherSuggestions,
 				...hardwareSuggestions
 			])
@@ -147,7 +145,7 @@
 
 	onMount(async () => {
 		await syncEcosystemNycthemeralCycleData(ecosystemUID);
-		environmentParameters = await fetchEcosystemEnvironmentParameters(ecosystemUID);
+		climateParameters = await fetchEcosystemClimateParameters(ecosystemUID);
 		weatherEvents = await fetchEcosystemWeatherEvents(ecosystemUID);
 		hardwareObjects = await fetchEcosystemHardware(ecosystemUID);
 	});
@@ -291,8 +289,8 @@
 	{/snippet}
 </Modal>
 
-{#if environmentParameters !== undefined && (appState.currentUser.can(permissions.OPERATE) || environmentParameters.length > 0)}
-	<h2>Environment parameters</h2>
+{#if climateParameters !== undefined && (appState.currentUser.can(permissions.OPERATE) || climateParameters.length > 0)}
+	<h2>Climate parameters</h2>
 	{@const tableColumns = [
 		{ label: 'Parameter', key: 'parameter', formatter: capitalize },
 		{ label: 'Day', key: 'day', formatter: (value) => value.toFixed(1) },
@@ -314,7 +312,7 @@
 		{
 			label: 'Parameter',
 			key: 'parameter',
-			suggestions: climateParameters,
+			suggestions: defaultClimateParameters,
 			update: { disabled: true }
 		},
 		{ label: 'Day', key: 'day', type: 'number', step: '0.1' },
@@ -358,12 +356,12 @@
 		}
 	]}
 	<Table
-		tableID="environmentParametersTable"
+		tableID="climateParametersTable"
 		{tableColumns}
-		data={environmentParameters}
+		data={climateParameters}
 		editable={true}
 		createLabel="Add a parameter"
-		emptyText="No environment parameters set."
+		emptyText="No climate parameters set."
 		oncrud={(payload) => {
 			setCrudData('climate_parameter', payload['action'], payload['rowIndex']);
 		}}
@@ -372,16 +370,12 @@
 		showModal={crudTable === 'climate_parameter' && crudAction === 'create'}
 		onclose={resetCrudData}
 	>
-		{#snippet title()}{'Add a new environment parameter'}{/snippet}
+		{#snippet title()}{'Add a new climate parameter'}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
 				data={formRows(formFields)}
 				onconfirm={(payload) => {
-					crudRequest(
-						`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u`,
-						'create',
-						payload
-					);
+					crudRequest(`gaia/ecosystem/u/${ecosystemUID}/climate_parameter/u`, 'create', payload);
 					closeModal();
 				}}
 				oncancel={() => closeModal()}
@@ -392,14 +386,14 @@
 		showModal={crudTable === 'climate_parameter' && crudAction === 'update'}
 		onclose={resetCrudData}
 	>
-		{#snippet title()}{`Update ${environmentParameter['parameter']} environment parameter`}{/snippet}
+		{#snippet title()}{`Update ${climateParameter['parameter']} climate parameter`}{/snippet}
 		{#snippet children(closeModal)}
 			<Form
-				data={formRows(formFields, environmentParameter)}
+				data={formRows(formFields, climateParameter)}
 				onconfirm={(payload) => {
-					const parameter = environmentParameter['parameter'];
+					const parameter = climateParameter['parameter'];
 					crudRequest(
-						`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u/${parameter}`,
+						`gaia/ecosystem/u/${ecosystemUID}/climate_parameter/u/${parameter}`,
 						'update',
 						payload
 					);
@@ -413,19 +407,19 @@
 		showModal={crudTable === 'climate_parameter' && crudAction === 'delete'}
 		onclose={resetCrudData}
 	>
-		{#snippet title()}{`Delete ${environmentParameter['parameter']} environment parameter`}{/snippet}
+		{#snippet title()}{`Delete ${climateParameter['parameter']} climate parameter`}{/snippet}
 		{#snippet children(closeModal)}
 			<p>
-				Are you sure you want to delete the {environmentParameter['parameter']} environment parameter?
+				Are you sure you want to delete the {climateParameter['parameter']} climate parameter?
 			</p>
 			<ConfirmButtons
 				confirmLabel="Delete parameter"
 				cancelLabel="Keep it"
 				danger
 				onconfirm={() => {
-					const parameter = environmentParameter['parameter'];
+					const parameter = climateParameter['parameter'];
 					crudRequest(
-						`gaia/ecosystem/u/${ecosystemUID}/environment_parameter/u/${parameter}`,
+						`gaia/ecosystem/u/${ecosystemUID}/climate_parameter/u/${parameter}`,
 						'delete'
 					);
 					closeModal();

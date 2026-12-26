@@ -1,0 +1,36 @@
+/* The look shared by the text-like inputs. Imported, so global: only ever style
+   the class here, never the bare elements. */
+.input {
+	font-family: 'Open Sans', sans-serif;
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	box-sizing: border-box;
+	width: 100%;
+	padding: 8px 10px;
+	color: var(--text);
+	background: var(--surface-2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.input:hover {
+	border-color: var(--border-strong);
+}
+
+.input:focus {
+	background: var(--surface);
+	border-color: var(--grow);
+	outline: none;
+	box-shadow: 0 0 0 3px var(--grow-soft);
+}
+
+.input[aria-invalid='true'] {
+	border-color: var(--critical-red);
+}
+
+.input:disabled {
+	background: var(--bg);
+	color: var(--text-faint);
+	border-style: dashed;
+	cursor: default;
+}

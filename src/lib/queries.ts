@@ -250,13 +250,13 @@ export const fetchEcosystemNycthemeralCycleData = async function (
 		});
 };
 
-export const fetchEcosystemEnvironmentParameters = async function (
+export const fetchEcosystemClimateParameters = async function (
 	ecosystemUID: string
 ): Promise<Array<EcosystemClimateEvent>> {
 	return client
-		.get(`/gaia/ecosystem/u/${ecosystemUID}/environment_parameter`)
+		.get(`/gaia/ecosystem/u/${ecosystemUID}/climate_parameter`)
 		.then((response) => {
-			return response['data']['environment_parameters'];
+			return response['data']['climate_parameters'];
 		})
 		.catch(() => {
 			return [];

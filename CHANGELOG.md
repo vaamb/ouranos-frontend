@@ -31,6 +31,9 @@
   the source of truth for the installed plugins (#378)
 - **Node.js 24 or later is required.** npm 10, shipped with Node.js 22, crashes when installing
   the dependencies (#402)
+- **Requires REST contract 3 and Socket.IO contract 2.** The settings page uses ouranos-core's
+  `climate_parameter` routes, and "Environment parameters" are now called "Climate
+  parameters" (#XXX)
 
 ### Fixed
 - Two warnings or calendar events with the same title no longer break their list on the home

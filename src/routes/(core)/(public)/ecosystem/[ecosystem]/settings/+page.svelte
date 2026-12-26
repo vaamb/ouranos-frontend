@@ -357,7 +357,7 @@
 	]}
 	<Table
 		tableID="climateParametersTable"
-		{tableColumns}
+		columns={tableColumns}
 		data={climateParameters}
 		editable={true}
 		createLabel="Add a parameter"
@@ -462,7 +462,7 @@
 	]}
 	<Table
 		tableID="weatherEventsTable"
-		{tableColumns}
+		columns={tableColumns}
 		data={weatherEvents}
 		editable={true}
 		createLabel="Add a weather event"
@@ -570,7 +570,7 @@
 	]}
 	<Table
 		tableID="hardwareTable"
-		{tableColumns}
+		columns={tableColumns}
 		data={hardwareObjects}
 		editable={true}
 		createLabel="Add hardware"

@@ -94,7 +94,7 @@
 			</div>
 			{#if useTimer}
 				<div class="hold">
-					<label for={holdId}>Hold for</label>
+					<label for={holdId}>Switch in</label>
 					<input id={holdId} type="time" step="1" bind:value={countdown} />
 				</div>
 			{/if}

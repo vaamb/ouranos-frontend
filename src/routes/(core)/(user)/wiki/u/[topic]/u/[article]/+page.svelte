@@ -15,7 +15,7 @@
 	import { fetchWikiPictures } from '$lib/queries.ts';
 	import { appState } from '$lib/store.svelte.ts';
 	import { permissions, STATIC_URL } from '$lib/utils/consts.ts';
-	import { capitalize, splitTags } from '$lib/utils/functions.ts';
+	import { capitalize } from '$lib/utils/functions.ts';
 
 	let { data } = $props();
 
@@ -217,9 +217,9 @@
 				{
 					label: 'Tags',
 					key: 'tags',
-					hint: 'Comma separated tags',
-					required: false,
-					deserializer: splitTags
+					type: 'multi',
+					addLabel: 'Add a tag',
+					required: false
 				}
 			]}
 			confirmLabel="Upload"

@@ -8,7 +8,7 @@
 	import { crudRequest } from '$lib/actions.svelte.ts';
 	import { fetchWikiTopics } from '$lib/queries.ts';
 	import { servicesState } from '$lib/store.svelte.ts';
-	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.ts';
+	import { capitalize, joinTags } from '$lib/utils/functions.ts';
 
 	const refreshTopics = function () {
 		fetchWikiTopics().then((data) => {
@@ -60,9 +60,9 @@
 				{
 					label: 'Tags',
 					key: 'tags',
-					hint: 'Comma separated tags',
-					required: false,
-					deserializer: splitTags
+					type: 'multi',
+					addLabel: 'Add a tag',
+					required: false
 				}
 			]}
 			onconfirm={(payload) => {
@@ -95,10 +95,9 @@
 						label: 'Tags',
 						key: 'tags',
 						value: servicesState.wikiTopics[crudIndex]['tags'],
-						hint: 'Comma separated tags',
-						required: false,
-						serializer: joinTags,
-						deserializer: splitTags
+						type: 'multi',
+						addLabel: 'Add a tag',
+						required: false
 					}
 				]}
 				onconfirm={(payload) => {

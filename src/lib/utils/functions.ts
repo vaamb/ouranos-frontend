@@ -284,13 +284,6 @@ export const slugify = function (str: string): string {
 	return str.toLowerCase().replace(' ', '_');
 };
 
-export const splitTags = function (tags: string): Array<string> {
-	return tags
-		.split(',')
-		.map((t) => t.trim())
-		.filter(Boolean);
-};
-
 // Trimmed, without blanks nor duplicates
 export const cleanList = function (texts: Array<string>): Array<string> {
 	return [...new Set(texts.map((text) => text.trim()).filter(Boolean))];

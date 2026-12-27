@@ -8,7 +8,12 @@
 
 ## Unreleased
 
+### Fixed
+- A required number that was cleared is reported as missing in `Form`, instead of being
+  silently left out (#410)
+
 ### Development
+- `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)
 - The inputs of `Form` are now standalone components in `components/inputs/`, usable outside
   of a form. `Form` picks one from the row's `type`, which now accepts `'select'` (#409)
 

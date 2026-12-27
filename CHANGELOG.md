@@ -8,7 +8,16 @@
 
 ## Unreleased
 
+### Changed
+- Hardware groups and wiki tags are entered one by one rather than comma separated, and the
+  known hardware groups are suggested (#410)
+
+### Fixed
+- A required number that was cleared is reported as missing in `Form`, instead of being
+  silently left out (#410)
+
 ### Development
+- `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)
 - The inputs of `Form` are now standalone components in `components/inputs/`, usable outside
   of a form. `Form` picks one from the row's `type`, which now accepts `'select'` (#409)
 

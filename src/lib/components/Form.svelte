@@ -2,13 +2,14 @@
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 	import Checkbox from '$lib/components/inputs/Checkbox.svelte';
 	import FileInput from '$lib/components/inputs/FileInput.svelte';
+	import MultiInput from '$lib/components/inputs/MultiInput.svelte';
 	import SelectInput from '$lib/components/inputs/SelectInput.svelte';
 	import TextArea from '$lib/components/inputs/TextArea.svelte';
 	import TextInput from '$lib/components/inputs/TextInput.svelte';
 
 	import type { FormRow } from '$lib/types.ts';
 
-	import { isEmpty } from '$lib/utils/functions.ts';
+	import { isEmpty, isSameValue } from '$lib/utils/functions.ts';
 	import { MISSING } from '$lib/utils/consts.ts';
 
 	let {
@@ -27,6 +28,7 @@
 	const inputs = {
 		checkbox: Checkbox,
 		file: FileInput,
+		multi: MultiInput,
 		select: SelectInput,
 		textarea: TextArea
 	};
@@ -45,7 +47,8 @@
 	type RowBlock = { group: string | undefined; rows: Array<FormRow> };
 
 	const isRequired = (row: FormRow) => row['required'] ?? true;
-	const isNotEmpty = (value) => value !== undefined && value !== '';
+	const isNotEmpty = (value) =>
+		Array.isArray(value) ? value.length > 0 : value !== undefined && value !== null && value !== '';
 	const alwaysTrue = (value) => true;
 	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
 	const passThrough = (value) => value;
@@ -59,18 +62,21 @@
 	const getEmptyValue = function (type: string) {
 		if (type === 'checkbox') return false; // Never "missing"
 		if (type === 'file') return undefined;
+		if (type === 'multi') return [];
 		return '';
 	};
 
 	const getValues = function (data: Array<FormRow>): Record<string, FieldState> {
 		const rv: Record<string, FieldState> = {};
 		for (const row of data) {
-			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
 			const serializer = row['serializer'] !== undefined ? row['serializer'] : passThrough;
 			const deserializer = row['deserializer'] !== undefined ? row['deserializer'] : emptyToMissing;
 			const type = getType(row);
 			const originalValue =
 				row['value'] !== undefined ? serializer(row['value']) : getEmptyValue(type);
+			// A cleared number is `null` and is missing, but not a `null` that came from the record
+			const isFilled = (value) => isNotEmpty(value) || (value === null && originalValue === null);
+			const defaultValidator = isRequired(row) ? isFilled : alwaysTrue;
 			rv[row['key']] = {
 				type: type,
 				label: row['label'] || row['key'],
@@ -125,7 +131,7 @@
 	const confirm = function () {
 		const payload = {};
 		for (const [key, obj] of Object.entries(formDataValues)) {
-			if (obj['value'] !== obj['originalValue']) {
+			if (!isSameValue(obj['value'], obj['originalValue'])) {
 				const v = obj['deserializer'](obj['value']);
 				if (v !== MISSING) payload[key] = v;
 			}

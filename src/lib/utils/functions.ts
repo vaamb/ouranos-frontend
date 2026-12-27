@@ -75,6 +75,14 @@ export const isEmpty = function (obj: object | undefined): boolean {
 	return Object.keys(obj).length === 0;
 };
 
+// Arrays are compared by content, one level deep, anything else with `===`
+export const isSameValue = function (a: unknown, b: unknown): boolean {
+	if (Array.isArray(a) && Array.isArray(b)) {
+		return a.length === b.length && a.every((value, index) => value === b[index]);
+	}
+	return a === b;
+};
+
 export const isObject = function (object: unknown): boolean {
 	return typeof object === 'object' && object !== null;
 };
@@ -276,11 +284,9 @@ export const slugify = function (str: string): string {
 	return str.toLowerCase().replace(' ', '_');
 };
 
-export const splitTags = function (tags: string): Array<string> {
-	return tags
-		.split(',')
-		.map((t) => t.trim())
-		.filter(Boolean);
+// Trimmed, without blanks nor duplicates
+export const cleanList = function (texts: Array<string>): Array<string> {
+	return [...new Set(texts.map((text) => text.trim()).filter(Boolean))];
 };
 
 export const joinTags = function (tags: Array<string>): string {

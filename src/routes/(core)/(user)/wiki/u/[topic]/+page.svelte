@@ -6,7 +6,7 @@
 
 	import { crudRequest } from '$lib/actions.svelte.ts';
 	import { fetchWikiArticles } from '$lib/queries.ts';
-	import { capitalize, joinTags, splitTags } from '$lib/utils/functions.ts';
+	import { capitalize, joinTags } from '$lib/utils/functions.ts';
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
 
 	let { data } = $props();
@@ -77,9 +77,9 @@
 				{
 					label: 'Tags',
 					key: 'tags',
-					required: false,
-					deserializer: splitTags,
-					hint: 'Comma separated tags'
+					type: 'multi',
+					addLabel: 'Add a tag',
+					required: false
 				}
 			]}
 			onconfirm={(payload) => {

@@ -32,8 +32,7 @@
 		computeEcosystemStatusClass,
 		computeLightingHours,
 		formatDateTime,
-		joinTags,
-		splitTags
+		joinTags
 	} from '$lib/utils/functions.ts';
 
 	let { data } = $props();
@@ -142,6 +141,14 @@
 			])
 		];
 	});
+
+	// The hardware type isn't known yet on creation, so suggest the groups of all types
+	let hardwareGroupSuggestions = $derived([
+		...new Set([
+			...actuatorGroupSuggestions,
+			...(hardwareObjects ?? []).flatMap((hardware) => hardware['groups'] ?? [])
+		])
+	]);
 
 	onMount(async () => {
 		await syncEcosystemNycthemeralCycleData(ecosystemUID);
@@ -560,10 +567,10 @@
 		{
 			label: 'Groups',
 			key: 'groups',
-			required: false,
-			serializer: joinTags,
-			deserializer: splitTags,
-			hint: 'Comma separated groups'
+			type: 'multi',
+			suggestions: hardwareGroupSuggestions,
+			addLabel: 'Add a group',
+			required: false
 		},
 		{ label: 'Model', key: 'model', update: { disabled: true } },
 		{ label: 'Address', key: 'address' }

@@ -1,9 +1,14 @@
 <script lang="ts">
 	import ConfirmButtons from '$lib/components/ConfirmButtons.svelte';
+	import Checkbox from '$lib/components/inputs/Checkbox.svelte';
+	import FileInput from '$lib/components/inputs/FileInput.svelte';
+	import SelectInput from '$lib/components/inputs/SelectInput.svelte';
+	import TextArea from '$lib/components/inputs/TextArea.svelte';
+	import TextInput from '$lib/components/inputs/TextInput.svelte';
 
 	import type { FormRow } from '$lib/types.ts';
 
-	import { isEmpty, isObject, levenshtein } from '$lib/utils/functions.ts';
+	import { isEmpty } from '$lib/utils/functions.ts';
 	import { MISSING } from '$lib/utils/consts.ts';
 
 	let {
@@ -17,13 +22,21 @@
 	} = $props();
 	// `data` is an array of `FormRow`, see `$lib/types.ts`
 
+	// The types with an input of their own, all others are native `<input>` types and
+	// go to `TextInput`
+	const inputs = {
+		checkbox: Checkbox,
+		file: FileInput,
+		select: SelectInput,
+		textarea: TextArea
+	};
+
 	// The live state of one field, seeded from its `FormRow`
 	type FieldState = {
 		type: string;
 		label: string;
 		originalValue: unknown;
 		value: unknown;
-		files: FileList | undefined;
 		touched: boolean;
 		validate: (value: unknown, values: Record<string, unknown>) => boolean;
 		deserializer: (value: unknown) => unknown;
@@ -37,21 +50,16 @@
 	const emptyToMissing = (value) => (value === '' || value === null ? MISSING : value);
 	const passThrough = (value) => value;
 
-	const closestMatch = function (value: string, choices: readonly string[]) {
-		// Same normalization as gaia-validators
-		const name = value.trim().toLowerCase().replaceAll(' ', '_');
-		if (name.length < 3 || choices.includes(name)) return undefined;
-		const maxDistance = name.length < 6 ? 1 : 2; // standard levenshtein minimum thresholds
-		let closest: string | undefined = undefined;
-		let closestDistance = maxDistance + 1;
-		for (const choice of choices) {
-			const distance = levenshtein(name, choice);
-			if (distance < closestDistance) {
-				closest = choice;
-				closestDistance = distance;
-			}
-		}
-		return closest;
+	const getType = function (row: FormRow): string {
+		if (row['type'] !== undefined) return row['type'];
+		return isEmpty(row['selectFrom']) ? 'text' : 'select';
+	};
+
+	// What an input holds before anything is entered
+	const getEmptyValue = function (type: string) {
+		if (type === 'checkbox') return false; // Never "missing"
+		if (type === 'file') return undefined;
+		return '';
 	};
 
 	const getValues = function (data: Array<FormRow>): Record<string, FieldState> {
@@ -60,16 +68,14 @@
 			const defaultValidator = isRequired(row) ? isNotEmpty : alwaysTrue;
 			const serializer = row['serializer'] !== undefined ? row['serializer'] : passThrough;
 			const deserializer = row['deserializer'] !== undefined ? row['deserializer'] : emptyToMissing;
-			const type = row['type'] !== undefined ? row['type'] : 'text';
-			// A checkbox is never "missing", so it defaults to false rather than ''
-			const emptyValue = type === 'checkbox' ? false : '';
-			const originalValue = row['value'] !== undefined ? serializer(row['value']) : emptyValue;
+			const type = getType(row);
+			const originalValue =
+				row['value'] !== undefined ? serializer(row['value']) : getEmptyValue(type);
 			rv[row['key']] = {
 				type: type,
 				label: row['label'] || row['key'],
 				originalValue: originalValue,
 				value: originalValue,
-				files: undefined,
 				// A field is only shown as wrong once it has been left wrong
 				touched: false,
 				validate: row['validate'] !== undefined ? row['validate'] : defaultValidator,
@@ -101,25 +107,14 @@
 	// The live value of every field, so that a validator can check its own value
 	// against another one (eg. a password and its repeat).
 	let values = $derived(
-		Object.fromEntries(
-			Object.entries(formDataValues).map(([key, obj]) => [
-				key,
-				obj['type'] === 'file' ? obj['files'] : obj['value']
-			])
-		)
+		Object.fromEntries(Object.entries(formDataValues).map(([key, obj]) => [key, obj['value']]))
 	);
 
 	$effect(() => {
 		onchange?.(values);
 	});
 
-	const isValid = function (obj, values) {
-		const validate = obj['validate'];
-		if (obj['type'] === 'file') {
-			return validate(obj['files'], values);
-		}
-		return validate(obj['value'], values);
-	};
+	const isValid = (obj, values) => obj['validate'](obj['value'], values);
 
 	let missingFields = $derived(
 		Object.values(formDataValues)
@@ -130,15 +125,9 @@
 	const confirm = function () {
 		const payload = {};
 		for (const [key, obj] of Object.entries(formDataValues)) {
-			if (obj['files'] !== undefined) {
-				// File type input, need to pass files
-				payload[key] = obj['files'];
-			} else {
-				// Others, need to pass the (deserialized) value
-				if (obj['value'] !== obj['originalValue']) {
-					const v = obj['deserializer'](obj['value']);
-					if (v !== MISSING) payload[key] = v;
-				}
+			if (obj['value'] !== obj['originalValue']) {
+				const v = obj['deserializer'](obj['value']);
+				if (v !== MISSING) payload[key] = v;
 			}
 		}
 		onconfirm(payload);
@@ -162,14 +151,10 @@
 		group,
 		...inputAttrs
 	} = row}
-	{@const invalid = formDataValues[key]['touched'] && !isValid(formDataValues[key], values)}
-	<div class="field" class:inline={row['type'] === 'checkbox'}>
-		{#if row['type'] === 'checkbox'}
-			<!-- A checkbox reads as its own sentence, so it keeps its label beside it
-			     rather than under a kicker. -->
-			<input id={key} type="checkbox" bind:checked={formDataValues[key]['value']} {...inputAttrs} />
-			<label class="check" for={key}>{label || key}</label>
-		{:else}
+	{@const type = formDataValues[key]['type']}
+	{@const Input = inputs[type] ?? TextInput}
+	<div class="field" class:inline={type === 'checkbox'}>
+		{#if type !== 'checkbox'}
 			<label class="label" for={key}>
 				{label || key}
 				{#if note}
@@ -178,84 +163,21 @@
 					<em class="optional">Optional</em>
 				{/if}
 			</label>
-			{#if !isEmpty(selectFrom)}
-				<select
-					id={key}
-					bind:value={formDataValues[key]['value']}
-					onblur={() => (formDataValues[key]['touched'] = true)}
-					aria-invalid={invalid}
-					{...inputAttrs}
-				>
-					{#if !value}
-						<option disabled value="">Select one</option>
-					{/if}
-					{#each selectFrom as choice (choice)}
-						{#if isObject(choice)}
-							<option value={choice['value']}>
-								{choice['label'] || choice['value']}
-							</option>
-						{:else}
-							<option value={choice}>
-								{choice}
-							</option>
-						{/if}
-					{/each}
-				</select>
-			{:else}
-				{#if row['type'] === 'file'}
-					<input
-						id={key}
-						bind:files={formDataValues[key]['files']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-						type="file"
-					/>
-				{:else if row['type'] === 'textarea'}
-					<textarea
-						id={key}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}></textarea>
-				{:else}
-					<input
-						id={key}
-						list={suggestions ? `${key}-suggestions` : undefined}
-						autocomplete={suggestions ? 'off' : undefined}
-						bind:value={formDataValues[key]['value']}
-						onblur={() => (formDataValues[key]['touched'] = true)}
-						aria-invalid={invalid}
-						{...inputAttrs}
-					/>
-					{#if suggestions}
-						<datalist id={`${key}-suggestions`}>
-							{#each suggestions as suggestion (suggestion)}
-								<option value={suggestion}></option>
-							{/each}
-						</datalist>
-					{/if}
-				{/if}
-			{/if}
 		{/if}
-		{#if suggestions}
-			{@const closest =
-				suggestions && formDataValues[key]['touched']
-					? closestMatch(String(formDataValues[key]['value'] ?? ''), suggestions)
-					: undefined}
-			{#if closest}
-				<p class="hint" style={hintTone ? `--hint-tone: var(${hintTone})` : undefined}>
-					Did you mean
-					<button
-						type="button"
-						class="reset-button"
-						onclick={() => (formDataValues[key]['value'] = closest)}
-					>
-						{closest}
-					</button>
-					?
-				</p>
-			{/if}
+		<Input
+			id={key}
+			bind:value={formDataValues[key]['value']}
+			choices={type === 'select' ? selectFrom : undefined}
+			{suggestions}
+			invalid={formDataValues[key]['touched'] && !isValid(formDataValues[key], values)}
+			onblur={() => (formDataValues[key]['touched'] = true)}
+			{...inputAttrs}
+			type={Input === TextInput ? type : undefined}
+		/>
+		{#if type === 'checkbox'}
+			<!-- A checkbox reads as its own sentence, so it keeps its label beside it
+			     rather than under a kicker. -->
+			<label class="check" for={key}>{label || key}</label>
 		{/if}
 		{#if hint}
 			<p class="hint" style={hintTone ? `--hint-tone: var(${hintTone})` : undefined}>{hint}</p>
@@ -357,89 +279,10 @@
 		gap: 9px;
 	}
 
-	.field.inline input {
-		width: 15px;
-		height: 15px;
-		padding: 0;
-		margin: 0;
-		accent-color: var(--grow);
-	}
-
 	.check {
 		font-family: 'Raleway', sans-serif;
 		font-size: 0.78rem;
 		color: var(--text-dim-solid);
-		cursor: pointer;
-	}
-
-	input,
-	select,
-	textarea {
-		font-family: 'Open Sans', sans-serif;
-		font-size: 0.82rem;
-		font-variant-numeric: tabular-nums;
-		box-sizing: border-box;
-		width: 100%;
-		padding: 8px 10px;
-		color: var(--text);
-		background: var(--surface-2);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-
-	textarea {
-		resize: vertical;
-		min-height: 54px;
-		line-height: 1.5;
-	}
-
-	input:hover,
-	select:hover,
-	textarea:hover {
-		border-color: var(--border-strong);
-	}
-
-	input:focus,
-	select:focus,
-	textarea:focus {
-		background: var(--surface);
-		border-color: var(--grow);
-		outline: none;
-		box-shadow: 0 0 0 3px var(--grow-soft);
-	}
-
-	input[aria-invalid='true'],
-	select[aria-invalid='true'],
-	textarea[aria-invalid='true'] {
-		border-color: var(--critical-red);
-	}
-
-	input:disabled,
-	select:disabled,
-	textarea:disabled {
-		background: var(--bg);
-		color: var(--text-faint);
-		border-style: dashed;
-		cursor: default;
-	}
-
-	input[type='file'] {
-		padding: 6px 8px;
-		color: var(--text-dim-solid);
-	}
-
-	input[type='file']::file-selector-button {
-		font-family: 'Raleway', sans-serif;
-		font-size: 0.62rem;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		margin-right: 10px;
-		padding: 5px 10px;
-		color: var(--text-dim-solid);
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
 		cursor: pointer;
 	}
 
@@ -475,16 +318,5 @@
 		font-size: 0.72rem;
 		line-height: 1.35;
 		color: var(--hint-tone, var(--text-faint));
-	}
-
-	/* The "did you mean" suggestion, reads as a link inside its sentence */
-	.hint button {
-		font-weight: 700;
-		color: var(--grow);
-		cursor: pointer;
-	}
-
-	.hint button:hover {
-		text-decoration: underline;
 	}
 </style>

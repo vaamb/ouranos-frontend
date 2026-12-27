@@ -1,4 +1,5 @@
-﻿import type {
+﻿import type { FormSelectChoice } from '$lib/components/inputs/types.ts';
+import type {
 	ActuatorMode,
 	ConnectionStatus,
 	EventLevel,
@@ -74,17 +75,12 @@ export interface HeaderItem {
 }
 
 // Components
-export interface FormSelectChoice {
-	label?: string;
-	value: string;
-}
-
 // One field of a `Form`
 export interface FormRow {
 	label?: string;
 	key: string;
 	value?: unknown;
-	type?: string; // 'text' by default
+	type?: string; // 'select' if there is a `selectFrom`, 'text' by default
 	serializer?: (value: any) => unknown; // Model/payload value -> input value, must be the inverse of `deserializer`
 	deserializer?: (value: any) => unknown; // Input value -> payload value, `MISSING` to leave it out of the payload
 	validate?: (value: any, values: Record<string, unknown>) => boolean; // Ex. (value, values) => value === values['other']

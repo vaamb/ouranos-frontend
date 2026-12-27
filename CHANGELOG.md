@@ -6,6 +6,12 @@
 
 ---
 
+## Unreleased
+
+### Development
+- The inputs of `Form` are now standalone components in `components/inputs/`, usable outside
+  of a form. `Form` picks one from the row's `type`, which now accepts `'select'` (#409)
+
 ## 0.13.0 — 2026-12-26
 _Contracts: ouranos-frontend ↔ ouranos-core REST v3, Socket.IO v2_
 

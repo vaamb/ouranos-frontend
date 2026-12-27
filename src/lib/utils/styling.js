@@ -51,7 +51,7 @@ export const graphs = {
 		units: {
 			temperature: '°C',
 			humidity: ' %',
-			absolute_humidity: ' g.m-3',
+			absolute_humidity: ' g/m³',
 			dew_point: '°C',
 			light: ' lux',
 			AQI: '',

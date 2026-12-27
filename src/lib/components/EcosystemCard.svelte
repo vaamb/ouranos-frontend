@@ -12,6 +12,7 @@
 		capitalize,
 		computeEcosystemStatusClass,
 		formatDateTime,
+		formatReading,
 		humanize,
 		isConnected,
 		isEmpty,
@@ -19,6 +20,7 @@
 		sortActuatorGroups,
 		strHoursToDate
 	} from '$lib/utils/functions.ts';
+	import { graphs } from '$lib/utils/styling.js';
 	import { syncSensorCurrentData } from '$lib/actions.svelte.ts';
 
 	// A single ecosystem's home-page card. Reads everything else it needs from the
@@ -152,8 +154,12 @@
 		if (values.length === 0) {
 			return null;
 		}
-		return (values.reduce((a, b) => a + b) / values.length).toFixed(2);
+		return values.reduce((a, b) => a + b) / values.length;
 	};
+
+	// Same lookup as the sensors page: the styling map wins where it has an entry
+	const measureUnit = (bone) =>
+		(graphs[bone['level']].units[bone['measure']] ?? bone['units'][0] ?? '').trim();
 
 	const measureLabel = (measure) => capitalize(measure).replace('_', ' ');
 </script>
@@ -185,7 +191,10 @@
 						{:else}
 							{@const value = averageMeasure(bone['sensors'], bone['measure'])}
 							{#if value !== null}
-								<div class="rv">{value}<u>{bone['units'][0]}</u></div>
+								{@const unit = measureUnit(bone)}
+								<div class="rv">
+									{formatReading(value)}{#if unit}<u>{unit}</u>{/if}
+								</div>
 							{:else}
 								<div class="rv faint">—</div>
 							{/if}

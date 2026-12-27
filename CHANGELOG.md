@@ -15,6 +15,9 @@
 ### Fixed
 - A required number that was cleared is reported as missing in `Form`, instead of being
   silently left out (#410)
+- The readings on the home page's ecosystem cards use the same rounding and units as the
+  sensors pages: "19.9 °C" rather than "19.94 °C", "%" rather than "% humidity"
+- Absolute humidity is shown in "g/m³" rather than "g.m-3"
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

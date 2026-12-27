@@ -1,4 +1,6 @@
 <script>
+	import { formatReading } from '$lib/utils/functions.ts';
+
 	// One reading, one tile.
 	//
 	// It is the `DataSheet` row turned into a card: kicker label, tabular value,
@@ -22,16 +24,14 @@
 	} = $props();
 
 	// Degrees and percentages sit tight against the figure the way they are
-	// written; anything wordier (lux, ppm, g.m-3) gets a space.
+	// written; anything wordier (lux, ppm, g/m³) gets a space.
 	let tightUnit = $derived(['°C', '%', '°'].includes(unit.trim()));
 
-	// One decimal is the useful resolution for a climate reading, but a value in
-	// the hundreds or thousands (lux, ppm) only gets noisier for it.
 	const format = function (number) {
 		if (precision !== null) {
 			return number.toFixed(precision);
 		}
-		return Math.abs(number) >= 100 ? number.toFixed(0) : number.toFixed(1);
+		return formatReading(number);
 	};
 
 	// The sign carries the direction, so the line survives without colour. A

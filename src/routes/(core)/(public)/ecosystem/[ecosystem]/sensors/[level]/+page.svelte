@@ -15,7 +15,7 @@
 	} from '$lib/actions.svelte.ts';
 	import { gaiaState, getKey } from '$lib/store.svelte.ts';
 	import { themeState } from '$lib/theme.svelte.ts';
-	import { capitalize, formatTimeShort } from '$lib/utils/functions.ts';
+	import { capitalize, formatReading, formatTimeShort } from '$lib/utils/functions.ts';
 	import { graphs } from '$lib/utils/styling.js';
 
 	let { data } = $props();
@@ -97,12 +97,6 @@
 
 	const measureLabel = function (measure) {
 		return capitalize(measure.replaceAll('_', ' '));
-	};
-
-	// One decimal is the useful resolution for a climate reading; a value in the
-	// hundreds or thousands (lux, ppm) only gets noisier for it.
-	const formatValue = function (value) {
-		return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1);
 	};
 
 	// Min, max, and the change across the last day. Everything the tiles and the
@@ -284,7 +278,7 @@
 		if (!current) {
 			return null;
 		}
-		return withUnit(formatValue(current['value']), unit);
+		return withUnit(formatReading(current['value']), unit);
 	};
 
 	const rangeText = function (entry) {
@@ -292,7 +286,7 @@
 		if (stats.min === null) {
 			return null;
 		}
-		return withUnit(`${formatValue(stats.min)}–${formatValue(stats.max)}`, entry.unit);
+		return withUnit(`${formatReading(stats.min)}–${formatReading(stats.max)}`, entry.unit);
 	};
 
 	const fetchSensorData = async function (sensorUID, measure) {

@@ -102,6 +102,12 @@ export const humanize = function (string: unknown): string {
 	return words.charAt(0).toUpperCase() + words.slice(1);
 };
 
+// One decimal is the useful resolution for a climate reading; a value in the
+// hundreds or thousands (lux, ppm) only gets noisier for it.
+export const formatReading = function (value: number): string {
+	return Math.abs(value) >= 100 ? value.toFixed(0) : value.toFixed(1);
+};
+
 export const sortActuatorGroups = function (
 	groups: Array<ActuatorType | string>
 ): Array<ActuatorType | string> {

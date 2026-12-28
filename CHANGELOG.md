@@ -23,6 +23,8 @@
   sensors pages: "19.9 °C" rather than "19.94 °C", "%" rather than "% humidity"
 - Absolute humidity is shown in "g/m³" rather than "g.m-3"
 - Wiki topics whose slug differs from their name can be updated and deleted (#412)
+- The weather page redirects to the home page when the weather service is missing from the
+  services list, for example when fetching the services failed, instead of crashing
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

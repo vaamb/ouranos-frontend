@@ -375,10 +375,9 @@ export interface WeatherDay extends WeatherHour {
 export interface WikiTopic {
 	name: string;
 	slug: string;
-	description: string;
+	description: string | null;
 	tags: Array<string>;
 	tags_slug: Array<string>;
-	path: string;
 }
 
 export interface WikiArticleInfo {
@@ -389,7 +388,10 @@ export interface WikiArticleInfo {
 	description: string | null;
 	tags: Array<string>;
 	tags_slug: Array<string>;
-	path: string;
+}
+
+export interface WikiArticleContent extends WikiArticleInfo {
+	content: string;
 }
 
 export interface WikiPictureInfo {

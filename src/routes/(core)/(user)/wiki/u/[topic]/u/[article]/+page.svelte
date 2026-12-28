@@ -1,7 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
 
-	import axios from 'axios';
 	import { marked } from 'marked';
 
 	import Form from '$lib/components/Form.svelte';
@@ -12,7 +11,7 @@
 	import TitleBar from '$lib/components/TitleBar.svelte';
 
 	import { crudRequest } from '$lib/actions.svelte.ts';
-	import { fetchWikiPictures } from '$lib/queries.ts';
+	import { fetchWikiArticle, fetchWikiPicturesInfo } from '$lib/queries.ts';
 	import { appState } from '$lib/store.svelte.ts';
 	import { permissions, STATIC_URL } from '$lib/utils/consts.ts';
 	import { capitalize } from '$lib/utils/functions.ts';
@@ -82,7 +81,7 @@
 	let showPictures = $state(false);
 
 	const refreshPictures = async function () {
-		pictures = await fetchWikiPictures(article['topic_slug'], article['slug']);
+		pictures = await fetchWikiPicturesInfo(article['topic_slug'], article['slug']);
 	};
 
 	const openEditor = function () {
@@ -102,17 +101,9 @@
 	};
 
 	// Mount
-	const fetchWikiArticleContent = async function (articleObject) {
-		return axios
-			.get(`${STATIC_URL}/${articleObject['path']}?${new Date().getTime()}`)
-			.then((response) => {
-				return response.data;
-			});
-	};
-
 	onMount(async () => {
 		await refreshPictures();
-		content = await fetchWikiArticleContent(article);
+		content = (await fetchWikiArticle(article['topic_slug'], article['slug']))?.['content'];
 	});
 </script>
 
@@ -211,8 +202,8 @@
 					label: 'Image',
 					key: 'content',
 					type: 'file',
-					accept: 'image/*',
-					hint: 'A picture file'
+					accept: '.gif,.jpeg,.jpg,.png,.webp',
+					hint: 'A GIF, JPEG, PNG or WebP picture, 10 MB at most'
 				},
 				{
 					label: 'Tags',

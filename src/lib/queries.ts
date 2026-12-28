@@ -30,6 +30,7 @@ import type {
 	WeatherCurrent,
 	WeatherDay,
 	WeatherHour,
+	WikiArticleContent,
 	WikiArticleInfo,
 	WikiPictureInfo,
 	WikiTopic
@@ -675,7 +676,22 @@ export const fetchWikiArticles = async function (
 		});
 };
 
-export const fetchWikiPictures = async function (
+// Returns `undefined` on failure, so it can't be mistaken for an empty article
+export const fetchWikiArticle = async function (
+	topic_slug: string,
+	article_slug: string
+): Promise<WikiArticleContent | undefined> {
+	return client
+		.get(`/app/services/wiki/topics/u/${topic_slug}/u/${article_slug}`)
+		.then((response) => {
+			return response.data;
+		})
+		.catch(() => {
+			return undefined;
+		});
+};
+
+export const fetchWikiPicturesInfo = async function (
 	topic_slug: string,
 	article_slug: string
 ): Promise<Array<WikiPictureInfo>> {

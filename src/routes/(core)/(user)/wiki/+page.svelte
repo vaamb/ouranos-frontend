@@ -102,7 +102,7 @@
 				]}
 				onconfirm={(payload) => {
 					crudRequest(
-						`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['name']}`,
+						`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['slug']}`,
 						'update',
 						payload
 					).then(() => refreshTopics());
@@ -122,7 +122,7 @@
 				danger
 				onconfirm={() => {
 					crudRequest(
-						`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['name']}`,
+						`app/services/wiki/topics/u/${servicesState.wikiTopics[crudIndex]['slug']}`,
 						'delete'
 					).then(() => refreshTopics());
 					closeModal();

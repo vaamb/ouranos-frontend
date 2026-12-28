@@ -23,6 +23,8 @@
   sensors pages: "19.9 °C" rather than "19.94 °C", "%" rather than "% humidity"
 - Absolute humidity is shown in "g/m³" rather than "g.m-3"
 - Wiki topics whose slug differs from their name can be updated and deleted (#412)
+- Only the recent ecosystems are requested when loading the managements and the current sensors
+  data. The filter was misnamed, so the server ignored it and returned every ecosystem (#413)
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

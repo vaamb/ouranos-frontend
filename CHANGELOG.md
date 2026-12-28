@@ -11,6 +11,10 @@
 ### Changed
 - Hardware groups and wiki tags are entered one by one rather than comma separated, and the
   known hardware groups are suggested (#410)
+- **Breaking**: the text of the wiki articles is read from the API rather than from a static
+  file. This requires an Ouranos server with `REST_CONTRACT` 4 (#412)
+- Only the picture formats accepted by the server (GIF, JPEG, PNG and WebP) are offered when
+  uploading an image to a wiki article: SVG no longer is (#412)
 
 ### Fixed
 - A required number that was cleared is reported as missing in `Form`, instead of being
@@ -18,6 +22,7 @@
 - The readings on the home page's ecosystem cards use the same rounding and units as the
   sensors pages: "19.9 °C" rather than "19.94 °C", "%" rather than "% humidity"
 - Absolute humidity is shown in "g/m³" rather than "g.m-3"
+- Wiki topics whose slug differs from their name can be updated and deleted (#412)
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

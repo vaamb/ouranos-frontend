@@ -9,7 +9,7 @@ export async function load({ parent }) {
 	const service = data['services'].find((service) => {
 		return service['name'] === 'weather';
 	});
-	if (!service['status']) {
+	if (!service?.status) {
 		redirect(307, '/');
 	}
 }

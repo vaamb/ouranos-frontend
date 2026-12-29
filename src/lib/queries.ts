@@ -220,7 +220,7 @@ export const fetchEcosystemsManagement = async function (): Promise<
 > {
 	return client
 		.get(`/gaia/ecosystem/management`, {
-			params: { ecosystems: 'recent' }
+			params: { ecosystems_id: 'recent' }
 		})
 		.then((response) => {
 			return response.data.reduce(
@@ -340,7 +340,7 @@ export const fetchSensorsCurrentData = async function (): Promise<
 > {
 	return client
 		.get(`/gaia/ecosystem/sensor/data/current`, {
-			params: { ecosystems: 'recent' }
+			params: { ecosystems_id: 'recent' }
 		})
 		.then((response) => {
 			return response['data'].map((ecosystem: EcosystemSensorsCurrentData) => ({

@@ -25,6 +25,8 @@
 - Wiki topics whose slug differs from their name can be updated and deleted (#412)
 - The weather page redirects to the home page when the weather service is missing from the
   services list, for example when fetching the services failed, instead of crashing
+- Only the recent ecosystems are requested when loading the managements and the current sensors
+  data. The filter was misnamed, so the server ignored it and returned every ecosystem (#413)
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

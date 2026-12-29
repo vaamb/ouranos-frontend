@@ -20,6 +20,7 @@ import {
 	getFreshStateData,
 	getKey,
 	infraState,
+	removeStaleSensorsDataCurrent,
 	servicesState
 } from '$lib/store.svelte.ts';
 
@@ -232,14 +233,7 @@ socketio.on('current_sensors_data', (data: Array<SensorDataPayload>) => {
 			value: sensorRecord['value']
 		};
 	}
-	// Remove stale data
-	const now = Date.now();
-	for (const storageKey of Object.keys(gaiaState.ecosystemsSensorsDataCurrent)) {
-		const timestamp = gaiaState.ecosystemsSensorsDataCurrent[storageKey]['timestamp'];
-		if (timestamp.getTime() < now - 1000 * 60 * 5) {
-			delete gaiaState.ecosystemsSensorsDataCurrent[storageKey];
-		}
-	}
+	removeStaleSensorsDataCurrent();
 });
 
 socketio.on('historic_sensors_data_update', (data: Array<SensorDataPayload>) => {

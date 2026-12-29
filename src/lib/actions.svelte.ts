@@ -43,6 +43,7 @@ import {
 	getFreshStateData,
 	getKey,
 	infraState,
+	removeStaleSensorsDataCurrent,
 	servicesState
 } from '$lib/store.svelte.ts';
 
@@ -262,7 +263,15 @@ export const syncSensorCurrentData = async function (
 			value: 1
 		};
 	}
-	gaiaState.ecosystemsSensorsDataCurrent = accumulator;
+	// Update the store key by key, so only the readers of a changed record rerun. A
+	// record already stored, or refreshed through the socket meanwhile, is left as is
+	const currentData = gaiaState.ecosystemsSensorsDataCurrent;
+	for (const [storageKey, record] of Object.entries(accumulator)) {
+		if (!(currentData[storageKey]?.['timestamp'] >= record['timestamp'])) {
+			currentData[storageKey] = record;
+		}
+	}
+	removeStaleSensorsDataCurrent();
 	return accumulator[dataKey];
 };
 

@@ -117,3 +117,15 @@ export const getFreshStateData = function <T>(
 	}
 	return state[storageKey] ?? null;
 };
+
+// The readers of the current sensors data don't check its age, so records that
+// are no longer updated have to be removed
+export const removeStaleSensorsDataCurrent = function (): void {
+	const now = Date.now();
+	for (const storageKey of Object.keys(gaiaState.ecosystemsSensorsDataCurrent)) {
+		const timestamp = gaiaState.ecosystemsSensorsDataCurrent[storageKey]['timestamp'];
+		if (timestamp.getTime() < now - 1000 * 60 * 5) {
+			delete gaiaState.ecosystemsSensorsDataCurrent[storageKey];
+		}
+	}
+};

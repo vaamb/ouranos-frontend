@@ -29,6 +29,9 @@
   data. The filter was misnamed, so the server ignored it and returned every ecosystem (#413)
 - The app mode is `testing` when Ouranos runs with `TESTING`. The mode sent was not one the
   frontend knows, so it fell back to `development` (#415)
+- Fetching the current sensors data updates each reading in place rather than replacing them
+  all. A recent reading absent from the response is no longer dropped, and an ecosystem card
+  whose sensor has no recent reading no longer refetches the data in a loop (416)
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

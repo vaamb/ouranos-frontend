@@ -27,6 +27,8 @@
   services list, for example when fetching the services failed, instead of crashing
 - Only the recent ecosystems are requested when loading the managements and the current sensors
   data. The filter was misnamed, so the server ignored it and returned every ecosystem (#413)
+- The app mode is `testing` when Ouranos runs with `TESTING`. The mode sent was not one the
+  frontend knows, so it fell back to `development` (#415)
 
 ### Development
 - `MultiInput`, a list of text inputs, and its `'multi'` row type in `Form` (#410)

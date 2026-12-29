@@ -47,7 +47,7 @@ class Frontend(Functionality):
         if current_app.config["DEVELOPMENT"]:
             app_mode = "development"
         elif current_app.config["TESTING"]:
-            app_mode = "test"
+            app_mode = "testing"
         else:
             app_mode = "production"
         # API URLs
